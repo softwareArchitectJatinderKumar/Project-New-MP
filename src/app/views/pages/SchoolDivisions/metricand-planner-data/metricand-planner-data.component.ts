@@ -1,7 +1,18 @@
 import { PlacementPortalService } from 'src/app/_services/placement-portal.service';
 
-import { Component, Input, OnInit, TemplateRef, ViewChild, } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators, } from '@angular/forms';
+import {
+  Component,
+  Input,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -21,15 +32,49 @@ import { LpuPlannerServiceService } from 'src/app/_services/lpu-planner-service.
 export class MetricandPlannerDataComponent implements OnInit {
   activeTab: string = 'OBP-UIDWise';
   @ViewChild('viewDQARemarksModal') viewDQARemarksModal: TemplateRef<any>;
-  @Input() remarksData: any; @Input() allocationData: any; isLogin: boolean = false; loadingIndicator = false;
-  showNoDataFoundMessage: boolean = false; userId: any; DQRemarks: any = 'select'; SchoolIndex: number = 0; DepartmentIndex: number = -1;
-  DQRemarksText: any = ''; otherRemarkText: any = ''; selectedId: number; ColumnMode = ColumnMode; columns: any; headHtmlData: any[] = [];
-  studentLists: any[]; p: any = 1; perPage: any = 5; allSchoolDivisions: any; allDepartmentName: any; OBPFilledDetails: any; OBPFilledDetailsUidWise: any;
-  tempId: any; OBPAchievement: string = ''; SelectedUid: any; DQARemarksData: any; AlreadyFilled: boolean; viewState: { [key: number]: boolean } = {}; alreadyFilled: { [key: number]: boolean } = {};
-  UID: any; OBPFilledDate: any;
+  @Input() remarksData: any;
+  @Input() allocationData: any;
+  isLogin: boolean = false;
+  loadingIndicator = false;
+  showNoDataFoundMessage: boolean = false;
+  userId: any;
+  DQRemarks: any = 'select';
+  SchoolIndex: number = 0;
+  DepartmentIndex: number = -1;
+  DQRemarksText: any = '';
+  otherRemarkText: any = '';
+  selectedId: number;
+  ColumnMode = ColumnMode;
+  columns: any;
+  headHtmlData: any[] = [];
+  studentLists: any[];
+  p: any = 1;
+  perPage: any = 5;
+  allSchoolDivisions: any;
+  allDepartmentName: any;
+  OBPFilledDetails: any;
+  OBPFilledDetailsUidWise: any;
+  tempId: any;
+  OBPAchievement: string = '';
+  SelectedUid: any;
+  DQARemarksData: any;
+  AlreadyFilled: boolean;
+  viewState: { [key: number]: boolean } = {};
+  alreadyFilled: { [key: number]: boolean } = {};
+  UID: any;
+  OBPFilledDate: any;
 
-  constructor(private placementPortalService: PlacementPortalService, private lpuPlannerServiceService: LpuPlannerServiceService, private storageService: StorageService, private modalService: NgbModal, private authService: AuthService,
-    public formBuilder: UntypedFormBuilder, private fb: FormBuilder, private route: ActivatedRoute, private router: Router) { }
+  constructor(
+    private placementPortalService: PlacementPortalService,
+    private lpuPlannerServiceService: LpuPlannerServiceService,
+    private storageService: StorageService,
+    private modalService: NgbModal,
+    private authService: AuthService,
+    public formBuilder: UntypedFormBuilder,
+    private fb: FormBuilder,
+    private route: ActivatedRoute,
+    private router: Router,
+  ) {}
   row: any = {}; //
   ngOnInit(): void {
     (<HTMLInputElement>document.getElementById('stMain')).innerHTML =
@@ -37,13 +82,13 @@ export class MetricandPlannerDataComponent implements OnInit {
     (<HTMLInputElement>document.getElementById('imgLogo')).style.width =
       '164px';
     this.loadingIndicator = false;
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.subscribe((params) => {
       if (params.has('loginName') && params.has('uid') && params.has('date')) {
         let loginName = params.get('loginName');
         var UID = params.get('uid');
         this.OBPFilledDate = params.get('date');
         this.getToken(loginName);
-        this.setDataGrid(UID, this.OBPFilledDate)
+        this.setDataGrid(UID, this.OBPFilledDate);
         this.isLogin = true;
       } else if (params.has('loginName')) {
         let loginName = params.get('loginName');
@@ -82,21 +127,25 @@ export class MetricandPlannerDataComponent implements OnInit {
     this.userId = this.tempId = null;
   }
   GetAllActivities(): void {
-    this.lpuPlannerServiceService.GetSchoolDivisions().subscribe((response) => {
-      if (response.item1.length > 0) {
-        this.allSchoolDivisions = response.item1;
-      } else {
-        this.allSchoolDivisions = [];
-      }
-    });
+    this.lpuPlannerServiceService
+      .GetAllPlannerSessionWithType('DP')
+      .subscribe((response) => {
+        // this.lpuPlannerServiceService.GetSchoolDivisions().subscribe((response) => {
+        if (response.item1.length > 0) {
+          this.allSchoolDivisions = response.item1;
+          console.table(this.allSchoolDivisions);
+        } else {
+          this.allSchoolDivisions = [];
+        }
+      });
   }
-  loadData(event: Event) { }
+  loadData(event: Event) {}
 
   setDQRemarkss(event: Event) {
     const selectElement = event.target as HTMLSelectElement;
     const selectedValue = selectElement.value;
     const SelectedDQ = Array.from(selectElement.options).findIndex(
-      (option) => option.value === selectedValue
+      (option) => option.value === selectedValue,
     );
     this.DQRemarks = SelectedDQ;
   }
@@ -105,7 +154,7 @@ export class MetricandPlannerDataComponent implements OnInit {
     const selectElement = event.target as HTMLSelectElement;
     const selectedValue = selectElement.value;
     const SchoolIndex = Array.from(selectElement.options).findIndex(
-      (option) => option.value === selectedValue
+      (option) => option.value === selectedValue,
     );
 
     if (SchoolIndex !== -1) {
@@ -137,7 +186,8 @@ export class MetricandPlannerDataComponent implements OnInit {
 
   GetObpDailyFilledProgrees(Uid: any, DCode: any) {
     this.loadingIndicator = true;
-    this.lpuPlannerServiceService.GetObpDailyFilledProgrees(Uid, DCode, null)
+    this.lpuPlannerServiceService
+      .GetObpDailyFilledProgrees(Uid, DCode, null)
       .subscribe((response) => {
         if (response.item1.length > 0) {
           this.OBPFilledDetails = response.item1;
@@ -159,7 +209,7 @@ export class MetricandPlannerDataComponent implements OnInit {
               item != 'totalTargetValue' &&
               item != 'targetValueType' &&
               item != 'stageDescription' &&
-              item != 'assignToType'
+              item != 'assignToType',
           );
           this.columns.push();
         } else {
@@ -219,7 +269,7 @@ export class MetricandPlannerDataComponent implements OnInit {
           .then((result) => {
             // console.log('Modal closed: ' + result);
           })
-          .catch((res) => { });
+          .catch((res) => {});
       });
   }
 
@@ -240,7 +290,7 @@ export class MetricandPlannerDataComponent implements OnInit {
               item !== 'id' &&
               item !== 'entryBy' &&
               item !== 'entryDateTime' &&
-              item !== 'ipAddress'
+              item !== 'ipAddress',
           );
           this.columns.push();
         }
@@ -266,12 +316,12 @@ export class MetricandPlannerDataComponent implements OnInit {
     formData.append('OBPAchievement', this.OBPAchievement);
     formData.append(
       'DQARemarks',
-      a.DQRemarksText.length > 0 ? a.DQRemarksText : 'NA'
+      a.DQRemarksText.length > 0 ? a.DQRemarksText : 'NA',
     );
     formData.append('DQASatisfactionLevel', SatisfactoryremarksText);
     formData.append(
       'DQAOtherRemarks',
-      a.otherRemarkText?.length > 0 ? a.otherRemarkText : 'NA'
+      a.otherRemarkText?.length > 0 ? a.otherRemarkText : 'NA',
     );
     formData.append('DPRFilledDate', a.obpFilledDate);
     // formData.forEach((value, key) => {
@@ -331,7 +381,7 @@ export class MetricandPlannerDataComponent implements OnInit {
               window.location.reload();
             });
         },
-        complete: () => { },
+        complete: () => {},
       });
   }
 
@@ -358,7 +408,7 @@ export class MetricandPlannerDataComponent implements OnInit {
         AssignToType: item.assignToType,
         ObpFilledDate: item.obpFilledDate,
         FilledStageQuantity: item.filledStageQuantity,
-      })
+      }),
     );
 
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(this.OBPFilledDetails);
@@ -367,7 +417,7 @@ export class MetricandPlannerDataComponent implements OnInit {
     const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(
-      new Blob([blobData], { type: 'application/octet-stream' })
+      new Blob([blobData], { type: 'application/octet-stream' }),
     );
     link.download = fileNamex;
     link.click();
@@ -389,7 +439,10 @@ export class MetricandPlannerDataComponent implements OnInit {
     const month = ('0' + (date.getMonth() + 1)).slice(-2);
     const year = date.getFullYear();
     const presentDate = `${day}/${month}/${year}`;
-    this.GetFilledProgreesByUID(this.userId, this.OBPFilledDate?.length > 0 ? this.OBPFilledDate : null);
+    this.GetFilledProgreesByUID(
+      this.userId,
+      this.OBPFilledDate?.length > 0 ? this.OBPFilledDate : null,
+    );
     this.userId = null;
   }
 
@@ -415,7 +468,7 @@ export class MetricandPlannerDataComponent implements OnInit {
               item != 'totalTargetValue' &&
               item != 'targetValueType' &&
               item != 'stageDescription' &&
-              item != 'assignToType'
+              item != 'assignToType',
           );
           this.columns.push();
         } else {
@@ -449,7 +502,7 @@ export class MetricandPlannerDataComponent implements OnInit {
               item != 'totalTargetValue' &&
               item != 'targetValueType' &&
               item != 'stageDescription' &&
-              item != 'assignToType'
+              item != 'assignToType',
           );
           this.columns.push();
         } else {
@@ -485,7 +538,7 @@ export class MetricandPlannerDataComponent implements OnInit {
         AssignToType: item.assignToType,
         ObpFilledDate: item.obpFilledDate,
         FilledStageQuantity: item.filledStageQuantity,
-      })
+      }),
     );
 
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
@@ -494,7 +547,7 @@ export class MetricandPlannerDataComponent implements OnInit {
     const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(
-      new Blob([blobData], { type: 'application/octet-stream' })
+      new Blob([blobData], { type: 'application/octet-stream' }),
     );
     link.download = fileName;
     link.click();

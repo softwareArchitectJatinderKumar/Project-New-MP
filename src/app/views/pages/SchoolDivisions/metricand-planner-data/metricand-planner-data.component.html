@@ -27,9 +27,10 @@
                     <select class="ui search dropdown ms-5 p-2 fs-4 text-success" id="SchoolId" required
                         [(ngModel)]="SchoolIndex" (change)="getAllDivisions($event)" (click)="loadData($event)">
                         <option selected value="-1">Select School Division</option>
-                        <option [value]="School.id" *ngFor="let School of allSchoolDivisions">{{School.schoolDivision}}
-                        <option>
-                    </select>
+                        <option [value]="School.id" *ngFor="let School of allSchoolDivisions">{{School.name}}
+                        </option>
+                      </select>
+                          <!-- <option [value]="School.id" *ngFor="let School of allSchoolDivisions">{{School.schoolDivision}} -->
                 </div>
                 <div class="description" id="Department">
                     <h4>Select Department :</h4>
