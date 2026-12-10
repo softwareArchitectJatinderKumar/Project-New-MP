@@ -1,0 +1,94 @@
+<div class="dialog-container">
+  <h6 mat-dialog-title style="text-align: center; text-decoration: underline;">Update Detail</h6>
+
+  <mat-dialog-content class="dialog-content">
+    <form [formGroup]="updateForm" name="UpdateForm">
+      <input formControlName="id" matInput hidden>
+
+      <div class="mb-2">
+        <h6>Verification No: {{ updateForm.get('Vid')?.value }}</h6>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Orgnization Name</mat-label>
+          <input formControlName="orgnizationName" matInput>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Role Title</mat-label>
+          <input formControlName="roleTitle" matInput>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Proof Type</mat-label>
+          <input formControlName="proofType" matInput>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Progression</mat-label>
+          <input formControlName="progression" matInput>
+        </mat-form-field>
+      </div>
+
+      <div class="form-row">
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Progression Status</mat-label>
+          <mat-select formControlName="progressionStatus">
+        
+            <mat-option value="Yes">{{ 'Yes' | titlecase }}</mat-option>
+            <mat-option value="No">{{ 'No' | titlecase }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+          <mat-label>Proof Status</mat-label>
+          <mat-select formControlName="proofStatus">
+          
+            <mat-option value="Yes">Yes</mat-option>
+            <mat-option value="No">No</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+      
+      <div class="form-row">
+          <mat-form-field appearance="outline" class="half-width">
+          <mat-label>CE</mat-label>
+         <input formControlName="CE" matInput type="text" pattern="\d*">
+          <mat-error *ngIf="updateForm.get('CE')?.hasError('pattern')">
+            Only numbers are allowed
+          </mat-error>
+        </mat-form-field>
+ 
+        <mat-form-field appearance="outline" class="half-width">
+            <mat-label>CE Name</mat-label>
+            <input formControlName="CeName" matInput>
+        </mat-form-field>
+      </div>
+      <div class="form-row">
+          <mat-form-field appearance="outline" class="half-width">
+          <mat-label>CE Type</mat-label>
+          <mat-select formControlName="CeType">
+            <mat-option value="National">National</mat-option>
+            <mat-option value="International">International</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="half-width">
+            <mat-label>CE Year</mat-label>
+            <input formControlName="CeYear" matInput>
+        </mat-form-field>
+      </div>
+    
+    </form>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="center">
+    <button mat-raised-button mat-dialog-close>Close</button>
+    <button mat-raised-button color="primary" (click)="UpdateRow()" [disabled]="!updateForm.valid">Update</button>
+  </mat-dialog-actions>
+</div>
+
+<app-progressspinner *ngIf="showLoader"></app-progressspinner>

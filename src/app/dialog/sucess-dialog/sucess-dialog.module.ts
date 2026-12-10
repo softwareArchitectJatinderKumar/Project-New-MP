@@ -4,9 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule } from '@angular/material/dialog';
 import { SucessDialogComponent } from './sucess-dialog.component';
 import { MatIconModule } from '@angular/material/icon';
+import { ErrorComponent } from './error/error.component';
+import { WarningDialogComponent } from './warning-dialog/warning-dialog.component';
 
 @NgModule({
-  declarations: [SucessDialogComponent],
+  declarations: [SucessDialogComponent, ErrorComponent, WarningDialogComponent],
   imports: [
     CommonModule,
     MatDialogModule,

@@ -1,0 +1,435 @@
+<div class="header-main-div"><app-physio-header [pageTitle]="'Student Progression Status And Proofs Collection'" ></app-physio-header> 
+    <div class="home-link">
+    <a href="https://ums.lpu.in/lpuums/Default.aspx">
+        <i class="fas fa-home metric-search-home" style="font-size: 25px;color: black !important;">
+        </i>
+    </a>
+    </div>
+</div>
+<form name="mainForm"  [formGroup]="mainForm">
+  <div class="card-wrapper">
+      <mat-card class="example-card mat-card" appearance="outlined">
+      <div class="excelFormat me-md-2 d-inline-block card-content">
+        <button name="DownloadFormat" mat-raised-button class="btnUpload me-4" (click)="downloadGroupFile()" [disabled]="isDownloadDisabled">
+          Click Here To Download Excel Sheet File Format
+        </button>
+
+        <button name="exportToExcel" mat-raised-button (click)="ExportAllSchoolData()" class="btnUpload"  [disabled]="!mainForm.get('passoutYear')?.value" >Export To CSV</button>
+
+      </div>
+      <mat-card-content>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <!-- Passout Year Dropdown [(value)]="selectedFood" -->
+          <mat-form-field appearance="fill" class="wide-dropdown">
+            <mat-label>Passout Year</mat-label>
+            <mat-select formControlName="passoutYear">
+              <mat-option *ngFor="let Year of pasoutYears"  [value]="Year.passoutYear">{{ Year.passoutYear }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          
+          <mat-form-field appearance="fill" class="wide-dropdown">
+            <mat-label>School Name</mat-label>
+            <mat-select formControlName="schoolName" (selectionChange)="setSchoolId()">
+              <mat-option *ngFor="let SName of schoolName" [value]="SName.id">{{ SName.name }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          
+          <div class="file-upload-row">
+            <!-- File Upload Button -->
+            <!-- <label style="margin-right: 8px;">Excel Sheet</label> -->
+            <input type="file" formControlName="dataFile" #fileUpload (change)="onFileSelected($event)" accept=".xlsx, .xls" hidden>
+            <button mat-mini-fab color="primary" type="button" (click)="fileUpload.click()" matTooltip="Upload Excel File">
+              <mat-icon>attach_file</mat-icon>
+            </button>
+            <!-- File Name Display with wrapper -->
+            <div class="file-info" aria-live="polite">
+              <span *ngIf="fileName" class="file-name">{{ fileName }}</span>
+              <span *ngIf="!fileName" class="file-name placeholder">Upload Excel File.</span>
+            </div>
+          </div>
+
+          <!-- Zip Upload Button for Proof Documents -->
+          <div class="file-upload-row">
+            <input
+              type="file"
+              #zipUpload
+              (change)="onZipFileSelected($event)"
+              accept=".zip,application/zip,application/x-zip-compressed,multipart/x-zip"
+              hidden
+            >
+            <button
+              mat-mini-fab
+              color="accent"
+              type="button"
+              (click)="zipUpload.click()"
+              matTooltip="Upload Zip File containing proofs (named with RegNo)"
+            >
+              <mat-icon>folder_zip</mat-icon>
+            </button>
+            <div class="file-info" aria-live="polite">
+              <span *ngIf="zipFileName" class="file-name" [matTooltip]="zipMatchedCount + ' proofs matched with Excel'">
+                {{ zipFileName }}
+                <span *ngIf="zipTotalExtracted > 0" class="zip-badge">({{ zipMatchedCount }}/{{ zipTotalExtracted }} matched)</span>
+              </span>
+              <span *ngIf="!zipFileName" class="file-name placeholder">Upload Proofs Zip.</span>
+            </div>
+          </div>
+
+          <button name="btnUpload" mat-raised-button class="btnUpload" (click)="formSubmit()" [disabled]="mainForm.invalid ||  uploadProgress == null || uploadProgress < 100">Upload</button>
+
+          <mat-form-field appearance="fill" class="wide-dropdown">
+            <mat-label>Get Progression Report</mat-label>
+            <mat-select formControlName="getProgression">
+              <mat-option (click)="GetSchoolWiseProgressionData()" [hidden]="schoolID == undefined" [value]="1" >Get Report With Selected School</mat-option>
+              <mat-option (click)="GetAllSchoolProgressionData()"  [value]="0">Get Report With All School</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+             <div class="progress-area" *ngIf="uploading || uploadProgress !== null">
+            <mat-progress-bar mode="determinate" [value]="uploadProgress ?? 0"></mat-progress-bar>
+            <div class="progress-actions">
+              <span class="progress-text" *ngIf="uploadProgress !== null">{{ uploadProgress }}%</span>
+              <button mat-button class="cursor-pointer" (click)="cancelSimulation()"  matTooltip="Delete file forever" *ngIf="uploading"><mat-icon>delete_forever</mat-icon></button>
+              <button mat-button (click)="retry()" *ngIf="!uploading && uploadProgress !== null && uploadProgress < 100">Retry</button>
+            </div>
+          </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+    <div><span class="card-heading"  *ngIf="dataSource2?.data?.length != 0" >All School Progression Status</span></div>
+    <div class="card-container card-wrapper"  *ngIf="dataSource2?.data?.length != 0"  >
+      <mat-card class="mat-card-1" appearance="outlined">
+        <mat-card-content>
+          <div style="display: flex; flex-direction: column; gap: 7px;" >
+            <table mat-table class="custom-table" [dataSource]="dataSource2" >
+              <ng-container matColumnDef="progressionTargetAndProofTarget1">
+                <th mat-header-cell *matHeaderCellDef>Progression Target</th>
+                <td mat-cell class="txtCenter" *matCellDef="let element"> {{element.progressionTargetAndProofTarget}} </td>
+              </ng-container>
+
+              <ng-container matColumnDef="progressionAchivement">
+                <th mat-header-cell *matHeaderCellDef>Progression Achivement</th>
+                <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionAchivement}} </td>
+              </ng-container>
+              
+              <ng-container matColumnDef="progressionAchivementPercentage">
+                <th mat-header-cell *matHeaderCellDef>Progression Achivement Percentage</th>
+                <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionAchivementPercentage}} %</td>
+              </ng-container>
+              
+              <tr mat-header-row *matHeaderRowDef="displayedColumnsA"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumnsA;"></tr>
+            </table>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+         <mat-card class="mat-card-1" appearance="outlined">
+          <mat-card-content>
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+              <table mat-table class="custom-table" [dataSource]="dataSource2" >
+                
+                <ng-container matColumnDef="progressionTargetAndProofTarget">
+                  <th mat-header-cell *matHeaderCellDef>Proofs Target</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionTargetAndProofTarget}} </td>
+                </ng-container>
+
+
+                <ng-container matColumnDef="proofAchivement">
+                  <th mat-header-cell *matHeaderCellDef>Proof Achievement</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.proofAchivement}} </td>
+                </ng-container>
+                
+                <ng-container matColumnDef="proofAchivementPercentage">
+                  <th mat-header-cell *matHeaderCellDef>Proof Achivement Percentage</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.proofAchivementPercentage}} % </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumnsB"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnsB;"></tr>
+              </table>
+              </div>
+          </mat-card-content>
+      </mat-card>
+
+        <mat-card class="mat-card-1" appearance="outlined">
+          <mat-card-content>
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+              <table mat-table class="custom-table" [dataSource]="dataSource2" >
+                
+                <ng-container matColumnDef="CEtarget">
+                  <th mat-header-cell *matHeaderCellDef>CE Target</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionTargetAndProofTarget}} </td>
+                </ng-container>
+
+
+                <ng-container matColumnDef="cEAchived">
+                  <th mat-header-cell *matHeaderCellDef>CE Achievement</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.ceAchivement}} </td>
+                </ng-container>
+                
+                <ng-container matColumnDef="cEpercentage">
+                  <th mat-header-cell *matHeaderCellDef>CE Achivement Percentage</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.ceAchivementPercentage}} % </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumnsF"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnsF;"></tr>
+              </table>
+              </div>
+          </mat-card-content>
+      </mat-card>
+
+
+    </div>
+    
+      <div><span class="card-heading" *ngIf="dataSource1?.data?.length != 0" >School Wise Progression Status</span></div>
+      <div class="card-container card-wrapper" *ngIf="dataSource1?.data?.length != 0">
+
+        <mat-card class="mat-card-1" appearance="outlined" *ngIf="!dataSource1?.data?.length">
+          <mat-card-content>
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+              <table mat-table class="custom-table" [dataSource]="dataSource1" >
+                
+                <ng-container matColumnDef="progressionTargetAndProofTarget1">
+                  <th mat-header-cell *matHeaderCellDef>Progression Target</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionTargetAndProofTargetSw}} </td>
+                </ng-container>
+                
+                <ng-container matColumnDef="progressionAchivement">
+                  <th mat-header-cell *matHeaderCellDef>Progression Achivement</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionAchivementSw}} </td>
+                </ng-container>
+                <ng-container matColumnDef="progressionAchivementPercentage">
+                  <th mat-header-cell *matHeaderCellDef>Progression Achivement Percentage</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionAchivementPercentageSw}} % </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumnsA"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnsA;"></tr>
+              </table>
+              </div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="mat-card-1" appearance="outlined">
+          <mat-card-content>
+              <div style="display: flex; flex-direction: column; gap: 7px;">
+              <table mat-table class="custom-table" [dataSource]="dataSource1" >
+                <ng-container matColumnDef="ProofTargetSw">
+                  <th mat-header-cell *matHeaderCellDef>Proof Target</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionTargetAndProofTargetSw}} </td>
+                </ng-container>
+                
+                <ng-container matColumnDef="proofAchivementSw">
+                  <th mat-header-cell *matHeaderCellDef>Proof Achivement</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.proofAchivementSw}} </td>
+                </ng-container>
+                
+                <ng-container matColumnDef="proofAchivementPercentageSw">
+                  <th mat-header-cell *matHeaderCellDef>Proof Achivement Percentage</th>
+                  <td mat-cell *matCellDef="let element" class="txtCenter">  {{element.proofAchivementPercentageSw}} %</td>
+                </ng-container>
+                
+                <tr mat-header-row *matHeaderRowDef="displayedColumnsD"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumnsD;"></tr>
+              </table>
+              </div>
+          </mat-card-content>
+        </mat-card>
+
+          <mat-card class="mat-card-1" appearance="outlined">
+            <mat-card-content>
+                <div style="display: flex; flex-direction: column; gap: 7px;">
+                  <table mat-table class="custom-table" [dataSource]="dataSource1" >
+                      <ng-container matColumnDef="CEtarget">
+                        <th mat-header-cell *matHeaderCellDef>CE Target</th>
+                        <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.progressionTargetAndProofTargetSw}} </td>
+                      </ng-container>
+                      
+                      <ng-container matColumnDef="cEAchived">
+                        <th mat-header-cell *matHeaderCellDef>CE Achivement</th>
+                        <td mat-cell *matCellDef="let element" class="txtCenter"> {{element.ceAchivementSw}} </td>
+                      </ng-container>
+                      
+                      <ng-container matColumnDef="cEpercentage">
+                        <th mat-header-cell *matHeaderCellDef>CE Achivement Percentage</th>
+                        <td mat-cell *matCellDef="let element" class="txtCenter">  {{element.ceAchivementPercentageSw}} %</td>
+                      </ng-container>
+                      
+                      <tr mat-header-row *matHeaderRowDef="displayedColumnsF"></tr>
+                      <tr mat-row *matRowDef="let row; columns: displayedColumnsF;"></tr>
+                  </table>
+                </div>
+            </mat-card-content>
+        </mat-card>
+      </div>
+</form>
+
+
+
+<div style="width: 98%;margin: 0 auto; border:2px solid navajowhite; border-radius: 9px;"  [hidden]="dataSource3.data.length === 0">
+  <div class="search-container">
+    <div class="search-left">
+        <mat-form-field>
+          <mat-label>Search</mat-label>
+          <input matInput (keyup)="applyFilter($event)" placeholder="Type Here" #input>
+        </mat-form-field>
+        <button name="btnUpload" mat-raised-button class="btnUpload" [hidden]="resetSearchBtn == false" (click)="resetSearch()">Reset Search</button>
+    </div>
+    <div class="action-buttons">
+       <button name="exportToExcel" (click)="ExportAll()" mat-raised-button class="btnUpload">Export To CSV </button>
+       <button name="DeleetSchoolbtn" mat-raised-button class="deleteAllbtn" (click)="onDeleteSchoolButtonClick()">Delete All Data</button>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table mat-table class="custom-table" [dataSource]="dataSource3" >
+
+    <!-- 1. Reg No -->
+    <ng-container matColumnDef="regNo">
+      <th mat-header-cell *matHeaderCellDef> Reg No </th>
+      <td mat-cell *matCellDef="let element"> {{element.regNo || element.registrationNumber || element.registerationNumber}} </td>
+    </ng-container>
+    
+    <!-- 2. Name of Qualifying Students -->
+    <ng-container matColumnDef="studentName">
+      <th mat-header-cell *matHeaderCellDef> Name of<br/>Qualifying Students </th>
+      <td mat-cell *matCellDef="let element"> {{element.studentName || element.name}} </td>
+    </ng-container>
+
+    <!-- 3. Year Of Qualifying -->
+    <ng-container matColumnDef="yearOfQualifying">
+      <th mat-header-cell *matHeaderCellDef> Year Of<br/>Qualifying </th>
+      <td mat-cell *matCellDef="let element"> {{element.ceYear || element.yearOfQualifying || element.passoutYear || '-'}} </td>
+    </ng-container>
+
+    <!-- 4. Level Of Exam -->
+    <ng-container matColumnDef="levelOfExam">
+      <th mat-header-cell *matHeaderCellDef> Level Of<br/>Exam </th>
+      <td mat-cell *matCellDef="let element"> {{element.ceType || element.levelOfExam || '-'}} </td>
+    </ng-container>
+
+    <!-- 5. Name of Competitive Exam -->
+    <ng-container matColumnDef="nameOfCompetitiveExam">
+      <th mat-header-cell *matHeaderCellDef> Name of<br/>Competitive Exam </th>
+      <td mat-cell *matCellDef="let element"> {{element.ceName || element.nameOfCompetitiveExam || element.ce || '-'}} </td>
+    </ng-container>
+
+    <!-- 6. Link of relevant document -->
+    <ng-container matColumnDef="linkOfRelevantDocument">
+      <th mat-header-cell *matHeaderCellDef> Link of<br/>relevant document </th>
+      <td mat-cell *matCellDef="let element">
+        <ng-container *ngIf="element.linkOfRelevantDocument || element.ceDocumentLink || element.ceLink || element.documentLink; else noCeDocLink">
+          <a [href]="element.linkOfRelevantDocument || element.ceDocumentLink || element.ceLink || element.documentLink" target="_blank" class="doc-link">
+            View Document
+          </a>
+        </ng-container>
+        <ng-template #noCeDocLink>-</ng-template>
+      </td>
+    </ng-container>
+
+    <!-- 7. Whether progressed to Higher Studies/ Govt organization (Yes /No) -->
+    <ng-container matColumnDef="higherStudiesOrGovtOrg">
+      <th mat-header-cell *matHeaderCellDef> Whether progressed to<br/>Higher Studies/ Govt org (Yes /No) </th>
+      <td mat-cell *matCellDef="let element"> {{element.whetherProgressed || element.higherStudiesOrGovtOrg || element.progressionStatus || '-'}} </td>
+    </ng-container>
+
+    <!-- 8. If Yes( link to relevant document -->
+    <ng-container matColumnDef="higherStudiesDocLink">
+      <th mat-header-cell *matHeaderCellDef> If Yes( link<br/>to relevant document </th>
+      <td mat-cell *matCellDef="let element">
+        <ng-container *ngIf="element.higherStudiesDocLink || element.progressionDocLink || element.ifYesLink || element.relevantDocumentLink; else noHigherLink">
+          <a [href]="element.higherStudiesDocLink || element.progressionDocLink || element.ifYesLink || element.relevantDocumentLink" target="_blank" class="doc-link">
+            View Document
+          </a>
+        </ng-container>
+        <ng-template #noHigherLink>-</ng-template>
+      </td>
+    </ng-container>
+
+    <!-- 9. Progression -->
+    <ng-container matColumnDef="progression">
+      <th mat-header-cell *matHeaderCellDef> Progression </th>
+      <td mat-cell *matCellDef="let element"> {{element.progression || '-'}} </td>
+    </ng-container>
+
+    <!-- 10. Progression Status -->
+    <ng-container matColumnDef="progressionStatus">
+      <th mat-header-cell *matHeaderCellDef> Progression<br/>Status </th>
+      <td mat-cell *matCellDef="let element"> {{element.progressionStatus || '-'}} </td>
+    </ng-container>
+
+    <!-- 11. Proof -->
+    <ng-container matColumnDef="proof">
+      <th mat-header-cell *matHeaderCellDef> Proof </th>
+      <td mat-cell *matCellDef="let element"> {{element.proof || element.proofStatus || '-'}} </td>
+    </ng-container>
+
+    <!-- 12. Proof Type -->
+    <ng-container matColumnDef="proofType">
+      <th mat-header-cell *matHeaderCellDef> Proof<br/>Type </th>
+      <td mat-cell *matCellDef="let element"> {{element.proofType || '-'}} </td>
+    </ng-container>
+
+    <!-- 13. University Or Company -->
+    <ng-container matColumnDef="universityOrCompany">
+      <th mat-header-cell *matHeaderCellDef> University Or<br/>Company </th>
+      <td mat-cell *matCellDef="let element"> {{element.universityOrCompany || element.orgnizationName || element.university || '-'}} </td>
+    </ng-container>
+
+    <!-- 14. Program Or Designation -->
+    <ng-container matColumnDef="programOrDesignation">
+      <th mat-header-cell *matHeaderCellDef> Program Or<br/>Designation </th>
+      <td mat-cell *matCellDef="let element"> {{element.programOrDesignation || element.roleTitle || element.programName || '-'}} </td>
+    </ng-container>
+
+    <!-- 15. School Name -->
+    <ng-container matColumnDef="schoolName">
+      <th mat-header-cell *matHeaderCellDef> School<br/>Name </th>
+      <td mat-cell *matCellDef="let element"> {{element.schoolName || '-'}} </td>
+    </ng-container>
+
+    <!-- 16. Action -->
+    <ng-container matColumnDef="Action">
+      <th mat-header-cell *matHeaderCellDef> Action </th>
+      <td mat-cell *matCellDef="let element"> 
+        <!-- Edit Button -->
+        <button mat-icon-button color="primary" (click)="onEdit(element.id)" title="Edit">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <!-- Delete Button -->
+        <button mat-icon-button color="warn" (click)="onDeleteButtonClick(element.id)" title="Delete">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </td>
+    </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumnsE"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumnsE;"></tr>
+
+     <tr class="mat-row" *matNoDataRow>
+      <td class="mat-cell" [attr.colspan]="displayedColumnsE.length" style="text-align: center;">
+        <div>
+          {{ isFiltering ? 'No matching records found' : 'No data available' }}
+        </div>
+        <button mat-raised-button class="btnUpload" (click)="openDialog()" >Click here for advance search</button>
+      </td>
+    </tr>
+    </table>
+  </div>
+    <mat-paginator
+    [hidden]="dataSource3.data.length === 0" 
+    [length]="totalCount"
+    [pageSize]="pageSize"
+    [pageIndex]="pageIndex"
+    [pageSizeOptions]="[5, 10, 20, 400]"
+    (page)="onPageChange($event)"
+    showFirstLastButtons>
+  </mat-paginator>
+</div>
+
+
+
+
+<app-progressspinner *ngIf="showLoader"></app-progressspinner>
+
+

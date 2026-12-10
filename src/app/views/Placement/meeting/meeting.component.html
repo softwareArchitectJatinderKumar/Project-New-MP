@@ -1,0 +1,192 @@
+<ng-container *ngIf="isMessage">
+
+  <h3> {{messageAuthorized}}</h3>
+</ng-container>
+<ng-container *ngIf="!isMessage">
+  <nav class="page-breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a routerLink=".">Meeting Action Report</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Meeting Action Report</li>
+    </ol>
+  </nav>
+
+
+  <div class="row" #scrollBox>
+    <div class="col-md-12 grid-margin">
+      <div class="card">
+        <div class="card-body">
+
+          <div class="row">
+
+
+            <div class="col-md-12" style="float:right;">
+
+              <div class="row mb-3" style="float:right;">
+
+                <button style="border-color: #000000; float: right;margin-right: 10px;color:#000000;"
+                  class="btn btn-outline-warning  mb-12 " (click)="ExportTOExcelData1()">Export to Excel</button>
+                <!--  -->
+              </div>
+            </div>
+          </div>
+          <ng-container>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-10">&nbsp;</div>
+
+                <div class="search-container">
+                  <mat-form-field appearance="outline" class="search-field">
+                    <mat-label>Search</mat-label>
+                    <input matInput (keyup)="updateFilter($event)" placeholder="Search table">
+                  </mat-form-field>
+
+                </div>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table mat-table [dataSource]="dataSourceHtmlData" class="mat-elevation-z8" [class.w-150]="true">
+                <ng-container *ngFor="let col of header1; let i =index" [matColumnDef]="col">
+                  <th class="section-header" *matHeaderCellDef> {{ col | titlecase }} </th>
+                  <td mat-cell *matCellDef="let row; let ii = index">
+                    <!-- <ng-container *ngIf="col === 'Sr.No'">
+                    {{ii+1}}
+              </ng-container> -->
+                    <ng-container *ngIf="col === 'UID'">
+                      <a href="javascript:void(0)" (click)="openModal(row[col]);">{{ row[col] }}</a>
+                    </ng-container>
+                    <ng-container *ngIf="col === 'Changed Completed To Pending'">
+                      <a href="javascript:void(0)" (click)="openModal1(row['UID'],'C');">{{ row[col] }}</a>
+                    </ng-container>
+                    <!-- <ng-container *ngIf="col === 'Reminder For Pending'">
+                      <a href="javascript:void(0)" (click)="openModal1(row['UID'],'R');">{{ row[col] }}</a>
+                    </ng-container> -->
+                    <ng-container *ngIf="col === 'Satisfactory'">
+                      <a href="javascript:void(0)" (click)="openModal1(row['UID'],'S');">{{ row[col] }}</a>
+                    </ng-container>
+                    <!-- <ng-container *ngIf="row[col]?.includes('https://files.lpu.in') && col != 'Sr.No' && col != 'UID'">
+
+                <a [href]="row[col]" target="_blank">Download</a>
+
+              </ng-container> -->
+
+                    <ng-container
+                      *ngIf="col != 'UID' && col != 'Changed Completed To Pending' && col != 'Reminder For Pending' && col != 'Satisfactory'">
+                      {{ row[col] }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+
+
+                <tr mat-header-row *matHeaderRowDef="header1"></tr>
+
+
+                <tr mat-row *matRowDef="let row; columns: header1;"></tr>
+              </table>
+
+
+              <mat-paginator #paginator1 [pageSize]="10" showFirstLastButtons></mat-paginator>
+
+
+              <ng-container *ngIf="isVisible">
+                <div class="col-md-12 grid-margin stretch-card">
+                  <div class="card">
+                    <div class="card-body">
+                      <h6 class="card-title">Meeting Report Details ({{uids}})</h6>
+                      <div class="col-md-12" style="float:right;">
+
+                        <div class="row mb-3" style="float:right;">
+                          <div class="search-container">
+                            <mat-form-field appearance="outline" class="search-field" style="    margin-right: 14px;">
+                              <mat-label>Search</mat-label>
+                              <input matInput (keyup)="updateFilter2($event)" placeholder="Search table">
+                            </mat-form-field>
+                            <button
+                              style="    margin-right: 10%;    height: 52px;border-color: #000000; float: right;margin-right: 10px;color:#000000;"
+                              class="btn btn-outline-warning  mb-12 " (click)="ExportTOExcelData2()">Export to
+                              Excel</button>
+
+                          </div>
+                          <!--  -->
+                        </div>
+                      </div>
+
+                      <div class="card-body">
+                        <div class="row">
+                          <div class="col-md-10">&nbsp;</div>
+
+
+                        </div>
+                      </div>
+                      <div class="table-responsive">
+
+
+                        <table mat-table [dataSource]="dataSourceHtmlData2" class="mat-elevation-z8"
+                          [class.w-150]="true">
+
+
+                          <ng-container *ngFor="let col of header2; let i =index" [matColumnDef]="col">
+                            <th class="section-header" *matHeaderCellDef> {{ col | titlecase }} </th>
+                            <td mat-cell *matCellDef="let row; let ii = index">
+                              <ng-container *ngIf="col === 'Sr.No'">
+                                {{ii+1}}
+                              </ng-container>
+
+                              <ng-container *ngIf="col != 'Sr.No'">
+                                {{ row[col] }}
+                              </ng-container>
+                            </td>
+                          </ng-container>
+
+
+                          <tr mat-header-row *matHeaderRowDef="header2"></tr>
+
+
+                          <tr mat-row *matRowDef="let row; columns: header2;"></tr>
+                        </table>
+
+
+                        <mat-paginator #paginator2 [pageSize]="10" showFirstLastButtons></mat-paginator>
+
+                        <!--
+              <ngx-datatable
+              class="table table-striped  table table-striped material w-150"
+              [rows]="htmlData"
+
+              [loadingIndicator]="loadingIndicator"
+              [limit]="10"
+              [scrollbarV]="true"
+            >
+            <ngx-datatable-column *ngFor="let col of header1" [prop]="col"></ngx-datatable-column>
+            </ngx-datatable> -->
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+
+
+
+
+
+          </ng-container>
+
+          <ng-template #nonregremarks let-modal>
+            <div class="modal-header">
+              <h5 class="modal-title" id="exampleModalLabel">Drive</h5>
+              <button type="button" class="btn-close" (click)="modal.close('by: close icon')"
+                aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+
+            </div>
+
+
+
+          </ng-template>
+
+
+          <ngx-spinner bdColor="rgba(51, 51, 51, 0.8)" [fullScreen]="true" size="default" type="ball-spin-clockwise">
+            <p style="color: white">Please Wait... </p>
+          </ngx-spinner>

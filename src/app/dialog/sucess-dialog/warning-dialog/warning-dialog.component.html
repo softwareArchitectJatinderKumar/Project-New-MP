@@ -1,0 +1,22 @@
+<div style="text-align: center; padding: 20px;">
+  <!-- Warning Icon -->
+  <mat-icon _ngcontent-pfo-c177="" role="img" 
+    class="mat-icon s-30 notranslate secondary-text material-icons mat-icon-no-color ng-star-inserted" 
+    aria-hidden="true" style="color: #f44336;">error_outline</mat-icon>
+  <!-- Message -->
+  <div style="margin-top: 10px; font-size: 16px; font-weight: 500;">
+    {{ confirmMessage }}
+  </div>
+
+  <!-- Action Buttons -->
+  <div style="margin-top: 24px; display: flex; justify-content: center; gap: 16px;">
+    <button mat-raised-button (click)="onCancel()">
+      Cancel
+    </button>
+
+    <button mat-flat-button color="warn" (click)="onDelete()">
+      <mat-icon style="vertical-align: middle;">delete</mat-icon>
+      &nbsp;Delete
+    </button>
+  </div>
+</div>

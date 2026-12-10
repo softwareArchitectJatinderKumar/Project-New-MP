@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { CohortnetworkService } from './cohortnetwork.service';
+import { CohortnetworkService } from './old-cohortnetwork.service';
 
 describe('CohortnetworkService', () => {
   let service: CohortnetworkService;

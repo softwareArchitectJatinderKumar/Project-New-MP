@@ -1,11 +1,14 @@
 import { Injectable } from '@angular/core';
-
+import { EventEmitter } from '@angular/core';
 const USER_KEY = 'auth-user';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StorageService {
+
+    dataSaved = new EventEmitter<void>();
+    private readonly TOKEN_KEY = 'TokenRefresh';
   constructor() {}
 
   clean(): void {
@@ -33,4 +36,22 @@ export class StorageService {
 
     return false;
   }
+
+
+    // refresh token for hostel entry exit
+
+    setToken(tokenData: any): void {
+    localStorage.setItem(this.TOKEN_KEY, JSON.stringify(tokenData));
+  }
+
+  getToken(): any | null {
+    const token = localStorage.getItem(this.TOKEN_KEY);
+    return token ? JSON.parse(token) : null;
+  }
+
+  clearToken(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+  }
+
+
 }

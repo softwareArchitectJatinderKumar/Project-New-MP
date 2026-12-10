@@ -1,0 +1,372 @@
+.wide-dropdown {
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+}
+
+.btnUpload{
+  background-color: navajowhite;
+  color: black;
+  margin-bottom: 15px;
+}
+.card-heading {
+  font-size: 20px;
+  font-weight: bold;
+//  margin-bottom: 10px;
+  display: block;
+  position: relative; /* Use relative instead of absolute */
+  top: 5px; /* Move it upward */
+  z-index: 1; /* Ensure it appears above the card */
+  text-align: center;
+}
+/* Wrapper and container */
+.card-wrapper {
+
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+
+}
+
+// .mat-card {
+//   width: 100%;
+//  // display: flex;
+//   justify-content: center;
+//   align-items: center;
+// }
+
+// .card-content {
+//   display: flex;
+//   flex-direction: column;
+//   align-items: center;
+//   justify-content: center;
+//   text-align: center;
+//   width: 100%;
+// }
+
+
+/* Container that holds the three small cards */
+.card-container {
+  display: flex;
+  gap: 10px;
+  //flex-wrap: wrap;
+  //width: 48%;
+  box-sizing: border-box;
+  /* remove restrictive max-width here */
+}
+
+/* Each small card */
+.mat-card-1 {
+  flex: 1 1 32%;       /* try to take ~30% but shrink when needed */
+  min-width: 220px;    /* lower min-width to avoid early overflow */
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px;
+  height: auto;        /* avoid fixed heights */
+  border: 2px solid navajowhite;
+}
+
+/* Example right-side card */
+.example-card {
+  flex: 1 1 48%;
+  box-sizing: border-box;
+  padding: 25px;
+  max-width: 100%;
+  border: 2px solid navajowhite;
+}
+
+/* Make excelFormat responsive and remove inline-block conflicts */
+.excelFormat {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+}
+
+/* Button inside should wrap and not overflow */
+.excelFormat button {
+  white-space: normal;
+  word-break: break-word;
+  max-width: 100%;
+  width: auto; /* allow shrink on large screens; media query will expand on small */
+}
+
+/* Table responsiveness: place a scroll container around table if needed */
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* small card table cells */
+.custom-table {
+  width: 100%;
+  height: 10%;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+}
+.custom-table .mat-header-cell,
+.custom-table .mat-cell {
+  padding: 4px 6px;
+  white-space: normal;
+  word-break: break-word;
+
+  //text-align: center;
+}
+ .mat-header-cell{
+  background-color: navajowhite;
+  font-weight: bold;
+  font-size: 14px;
+ }
+
+/* MEDIA QUERIES */
+/* Tablets and below: stack vertically */
+@media (max-width: 992px) {
+  .mat-card-1 {
+    flex: 1 1 45%;
+    min-width: 200px;
+  }
+
+  .example-card {
+    flex: 1 1 100%;
+    order: 2; /* ensure the example-card can be placed after or below as required */
+      border: 2px solid #3f51b5; /* Example: 2px solid blue border */
+  border-radius: 8px;
+  }
+
+  .card-container {
+    flex: 1 1 100%;
+    order: 1;
+  }
+}
+
+/* Mobile: full width stack, button full width */
+@media (max-width: 768px) {
+  .mat-card-1 {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .example-card {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .excelFormat {
+    justify-content: center;
+    padding: 8px 0;
+  }
+
+  .excelFormat button {
+    width: 100%;
+    font-size: 14px;
+  }
+}
+
+/* Extra small screens: reduce table font but keep scroll */
+@media (max-width: 480px) {
+  .custom-table {
+    font-size: 12px;
+  }
+}
+
+
+/* container holding file-name should be flexible and allow shrinking */
+.file-info {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;          /* critical: allows children to shrink inside flex */
+  max-width: 320px;      /* adjust as per available space; keeps mat-form-field safe */
+  margin: 0 8px;         /* preserves spacing from left label and buttons */
+  box-sizing: border-box;
+  display: block; margin-top: 6px;
+}
+
+/* the actual filename text: truncate with ellipsis */
+.file-name {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1;
+  max-width: 100%;
+}
+
+/* optional: style placeholder differently */
+.file-name.placeholder {
+  color: #6c757d;
+}
+
+/* make sure surrounding layout remains stable in small screens */
+.excelFormat, .card-wrapper, .card-container {
+  box-sizing: border-box;
+}
+
+/* button sizing stays same as material defaults but you can enforce */
+.attach-btn, .upload-btn { flex: 0 0 auto; }
+
+/* filename area sits between the two buttons and truncates long names */
+.file-name-wrap {
+  flex: 1 1 auto;               /* takes remaining space */
+  min-width: 0;                 /* allows child to shrink for ellipsis */
+  overflow: hidden;
+}
+
+.file-name {
+  display: inline-block;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* placeholder style */
+.file-name.placeholder {
+  color: #757575;
+  font-style: italic;
+}
+
+/* responsive tweak for wide screens you already had */
+@media (min-width: 992px) {
+  .file-info { max-width: 420px; } /* you can keep or remove */
+}
+
+.form-column { display:flex; flex-direction:column; gap:12px; width:100%; max-width:420px; }
+
+.file-upload-row {
+  display: flex;
+  align-items: center;
+  //gap: 8px;
+  width: 19%;
+  min-width: 240px;
+  padding-bottom: 20px;
+}
+
+.zip-badge {
+  display: inline-block;
+  font-size: 11px;
+  background-color: #e3f2fd;
+  color: #0d47a1;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+  font-weight: 600;
+}
+
+
+.file-name-wrap { flex:1 1 auto; min-width:0; overflow:hidden; }
+.file-name { display:inline-block; width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.file-name.placeholder { color:#757575; font-style:italic; }
+
+// .progress-area { margin-top: 8px; width:100%; max-width:93%;}
+.progress-actions { display:flex; align-items:center; gap:8px; margin-top:6px; }
+.progress-text { min-width:40px; text-align:left; }
+
+.search-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap; /* allow wrapping on small screens */
+}
+
+.search-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 15px;
+  margin-top: 10px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-right: 10px;
+  margin-top: 10px;
+}
+
+.deleteAllbtn{
+  background-color:crimson;
+  color: white;
+  height: 37px;
+}
+
+.txtCenter{
+  text-align: center;
+}
+
+/* Mobile view (max-width: 768px) */
+@media (max-width: 768px) {
+  .search-container {
+    flex-direction: column; /* stack vertically */
+    align-items: stretch;
+  }
+
+  .search-left {
+    margin-left: 0;
+    margin-top: 5px;
+    justify-content: center; /* center search bar */
+    flex-wrap: wrap;
+  }
+
+  .action-buttons {
+    justify-content: center; /* center buttons on mobile */
+    margin-right: 0;
+    margin-top: 15px;
+    flex-wrap: wrap;
+  }
+
+  .action-buttons button,
+  .search-left button {
+    width: 100%; /* full width buttons on mobile */
+    max-width: 300px; /* optional limit */
+  }
+}
+
+
+
+.home-link {
+    position: absolute;
+    right: 55px;
+    top: 25px;
+    z-index: 1000;
+}
+
+.header-main-div{
+    position: relative;
+}
+
+@media only screen and (max-width: 575px) {
+  .header-main-div{
+    flex-direction: column;
+    position: relative;
+    gap: 10px;
+  }
+
+  .home-link{
+      position: absolute;
+      right: 30px;
+    }
+
+}
+
+
+.doc-link {
+  color: #1976d2;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.doc-link:hover {
+  color: #0d47a1;
+}

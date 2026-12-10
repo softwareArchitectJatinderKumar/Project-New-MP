@@ -7,10 +7,10 @@ const AUTH_API_LOCAL = 'https://projectsapi.lpu.in/';
 // const AUTH_API = 'https://localhost:7125/'; //'https://projectsapi.lpu.in/';
 // const AUTH_API_LOCAL = 'https://localhost:7125/'; //'https://localhost:7125/';
 
-//  const AUTH_API = 'https://localhost:44362/';
-// const AUTH_API_LOCAL = 'https://localhost:44362/';
+//  const AUTH_API = 'https://localhost:44361/';
+// const AUTH_API_LOCAL = 'https://localhost:44361/';
 const httpOptions = {
-  headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+  headers: new HttpHeaders({ 'Content-Type': 'application/json' }),
 };
 
 @Injectable({
@@ -19,18 +19,17 @@ const httpOptions = {
 export class AuthService {
   constructor(private http: HttpClient) {}
 
-  loginTemp(username: string,menuName:string=''): Observable<any> {
-
+  loginTemp(username: string, menuName: string = ''): Observable<any> {
     const checkData = {
-      UserName:username,
-      MenuName:menuName
-     }
+      UserName: username,
+      MenuName: menuName,
+    };
 
     return this.http.post(
       // AUTH_API + 'security/createcommonToken',
       AUTH_API_LOCAL + 'security/createcommonToken',
       checkData,
-      httpOptions
+      httpOptions,
     );
   }
 
@@ -38,12 +37,11 @@ export class AuthService {
     return this.http.post(
       AUTH_API + 'security/createumscommonToken',
       {
-        username
+        username,
       },
-      httpOptions
+      httpOptions,
     );
   }
-
 
   loginInternalUser(userId: string, key: string): Observable<any> {
     //  debugger;
@@ -51,9 +49,9 @@ export class AuthService {
       AUTH_API + 'security/createtoken ',
       {
         userName: userId,
-        password: key        
+        password: key,
       },
-      httpOptions
+      httpOptions,
     );
   }
 

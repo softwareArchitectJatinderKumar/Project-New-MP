@@ -1,0 +1,45 @@
+<div class="dialog-container">
+  <h4 mat-dialog-title>Advance Search</h4>
+
+  <mat-dialog-content class="dialog-content">
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Search By Registration Number</mat-label>
+      <input matInput [(ngModel)]="value">
+      <button mat-icon-button matSuffix [style.visibility]="value ? 'visible' : 'hidden'" aria-label="Clear" (click)="value=''">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Search By Progression Status</mat-label>
+      <mat-select [(value)]="ProgressionStatus">
+        <mat-option>None</mat-option>
+        <mat-option value="Yes">Yes</mat-option>
+        <mat-option value="No">No</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>Search By Proof Status</mat-label>
+      <mat-select [(value)]="proofStatus">
+        <mat-option>None</mat-option>
+        <mat-option value="Yes">Yes</mat-option>
+        <mat-option value="No">No</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+  </mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-raised-button mat-dialog-close>Close</button>
+  <button mat-raised-button color="primary" (click)="onSearch()">Search</button>
+</mat-dialog-actions>
+
+<div *ngIf="showError" style="color: red; margin-top: 8px;">
+  Please fill at least one field to search.
+</div>
+
+</div>
+
+
+<app-progressspinner *ngIf="showLoader"></app-progressspinner>

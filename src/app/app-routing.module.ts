@@ -20,6 +20,13 @@ const routes: Routes = [
     canActivate: [AuthGuard],
     children: [
       {
+        path: 'meetingObp/:loginName',
+        loadChildren: () =>
+          import('./views/Placement/meeting/meeting.module').then(
+            (m) => m.MeetingComponentModule,
+          ),
+      },
+      {
         path: 'FinalAction/:loginName',
         loadChildren: () =>
           import('./views/Placement-IT-Help-Desk/AdminActions/FinalApproval.module').then(
@@ -415,7 +422,7 @@ const routes: Routes = [
       // {
       //   // path: 'dashboard',
       //   path: 'dashboard/:uid',
-      //   loadChildren: () => import('./views/pages/dashboard/dashboard.module').then(m => m.DashboardModule)
+      // loadChildren: () => import('./views/pages/dashboard/dashboard.module').then(m => m.DashboardModule)
       // },
       // {
       //   path: 'placementdrive/:loginName',
@@ -423,8 +430,20 @@ const routes: Routes = [
       // },
       {
         path: 'CoordinatorReport/:loginName',
-        loadChildren: () => import('./views/pages/Dynamic-Placement-Report/Placement-report.module').then(m => m.placementReportModule)
+        loadChildren: () =>
+          import('./views/pages/Dynamic-Placement-Report/Placement-report.module').then(
+            (m) => m.placementReportModule,
+          ),
       },
+
+      {
+        path: 'student-progression/:loginName',
+        loadChildren: () =>
+          import('./views/pages/alumni-student-progression/alumni-student-progression.module').then(
+            (m) => m.AlumniStudentProgressionModule,
+          ),
+      },
+
       // {
       //   path: 'placementdrivehodapproval/:loginName',
       //   loadChildren: () => import('./views/pages/placement-drive-hodapproval/placement-drive-hodapproval.module').then(m => m.PlacementDriveHODApprovalModule)

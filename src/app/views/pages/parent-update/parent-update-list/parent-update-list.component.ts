@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild} from '@angular/core';
-import { CohortnetworkService } from 'src/app/_services/cohortnetwork.service';
+import { CohortnetworkService } from 'src/app/_services/old-cohortnetwork.service';
 import { AuthService } from 'src/app/_services/auth.service';
 import { DeviceDetectorService } from 'ngx-device-detector';
 import { StorageService } from 'src/app/_services/storage.service';

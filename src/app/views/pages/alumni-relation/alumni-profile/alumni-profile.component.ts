@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { AppApiUrls} from 'src/app/app.constant';
 import { CohortcommonService } from 'src/app/_services/cohortcommon.service';
 import { MatDialog } from '@angular/material/dialog';
-import { CohortnetworkService } from 'src/app/_services/cohortnetwork.service';
+import { CohortnetworkService } from 'src/app/_services/old-cohortnetwork.service';
 import { FormBuilder, FormGroup, Validators  } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from 'src/app/_services/auth.service';

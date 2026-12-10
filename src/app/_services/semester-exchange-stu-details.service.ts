@@ -798,8 +798,8 @@ export class SemesterExchangeStuDetailsService {
     });
 
     return this.http.post(
-      // `${this.baseUrl}api/SemesterExchangeStudent/ResetUniversityPreferences?Id=${RegId}`,
-      `'https://localhost:44362/api/SemesterExchangeStudent/ResetUniversityPreferences?Id=${RegId}`,
+      `${this.baseUrl}api/SemesterExchangeStudent/ResetUniversityPreferences?Id=${RegId}`,
+      // `'https://localhost:44362/api/SemesterExchangeStudent/ResetUniversityPreferences?Id=${RegId}`,
       {},
       { headers },
     );

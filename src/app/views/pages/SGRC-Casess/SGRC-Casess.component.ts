@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  Inject,
+  OnInit,
+  TemplateRef,
+  ViewChild,
+} from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { NgbDateStruct, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ActivatedRoute } from '@angular/router';
-import { DataTable } from "simple-datatables";
+import { DataTable } from 'simple-datatables';
 import { AuthService } from 'src/app/_services/auth.service';
 import { StorageService } from 'src/app/_services/storage.service';
 import { PlacementService } from 'src/app/_services/placement.service';
@@ -27,17 +36,15 @@ import { MouDocumentsService } from 'src/app/_services/mou-documents.service';
   selector: 'app-SGRC-Casess',
   templateUrl: './SGRC-Casess.component.html',
   styleUrls: ['./SGRC-Casess.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Default
+  changeDetection: ChangeDetectionStrategy.Default,
 })
-
 export class SGRCComponenent implements OnInit {
-
   isLoginFailed = false;
   currentTab: string = 'all';
 
-
   @ViewChild('ngSelectComponent') ngSelectComponent: NgSelectComponent;
-  @ViewChild('ngSelectComponentStream') ngSelectComponentStream: NgSelectComponent;
+  @ViewChild('ngSelectComponentStream')
+  ngSelectComponentStream: NgSelectComponent;
   @ViewChild('verticalCenteredModal') verticalCenteredModal: TemplateRef<any>;
   @ViewChild('viewDescModal') viewDescModal: TemplateRef<any>;
   @ViewChild('viewDescModal2') viewDescModal2: TemplateRef<any>; // Added on 5-Feb-24
@@ -88,7 +95,7 @@ export class SGRCComponenent implements OnInit {
     companyId: 0,
     driveId: 0,
     stream: '',
-    placementSoftSkillRequestDetail: []
+    placementSoftSkillRequestDetail: [],
   };
   details: Details = {
     companyRemarks: '',
@@ -101,7 +108,7 @@ export class SGRCComponenent implements OnInit {
     totalNotSelected: '',
     totalPresent: '',
     totalRegistered: '',
-    totalSelected: ''
+    totalSelected: '',
   };
   ColumnMode = ColumnMode;
   columns: any;
@@ -117,17 +124,25 @@ export class SGRCComponenent implements OnInit {
   tmpstudentListsOpenCases: any[];
   tmpstudentListsClosedCases: any[];
 
-
   dataSource: MatTableDataSource<any>;
   dataSourceOpen: MatTableDataSource<any>;
   dataSourceClose: MatTableDataSource<any>;
-  displayedColumns: string[] = ['srno', 'ticketNumber', 'name', 'phone', 'subject', 'nature', 'subject', 'status', 'actions'];//,'description'
+  displayedColumns: string[] = [
+    'srno',
+    'ticketNumber',
+    'name',
+    'phone',
+    'subject',
+    'nature',
+    'subject',
+    'status',
+    'actions',
+  ]; //,'description'
   @ViewChild('paginator') paginator: MatPaginator;
   @ViewChild('sort') sort: MatSort;
 
   @ViewChild('paginator1') paginator1: MatPaginator;
   @ViewChild('sort1') sort1: MatSort;
-
 
   @ViewChild('paginator2') paginator2: MatPaginator;
   @ViewChild('sort2') sort2: MatSort;
@@ -139,38 +154,40 @@ export class SGRCComponenent implements OnInit {
   isBulkAction: boolean = false;
   // ───────────────────────────────────────────────────────────────
 
-
-
-  constructor(private Agreement: AgreementEntryService,
+  constructor(
+    private Agreement: AgreementEntryService,
     private studendGservice: StudentGrievanceServicesService,
     private studendGservicelocal: StudentGrievanceServicesLocalService,
     private mouDocumentsService: MouDocumentsService,
-    private fb: FormBuilder, private cdRef: ChangeDetectorRef,
+    private fb: FormBuilder,
+    private cdRef: ChangeDetectorRef,
     @Inject(DOCUMENT) document: Document,
     private route: ActivatedRoute,
     private storageService: StorageService,
     private authService: AuthService,
     private modalService: NgbModal,
-    private placementService: PlacementService,) {
-
+    private placementService: PlacementService,
+  ) {
     this.form = this.fb.group({
       published: true,
       credentials: this.fb.array([]),
     });
-
   }
 
   ngOnInit(): void {
-    (<HTMLInputElement>document.getElementById('stMain')).innerHTML = 'SGRC <span class="themeClr" >Cases</span>';
-    (<HTMLInputElement>document.getElementById('imgLogo')).style.width = '164px';
+    (<HTMLInputElement>document.getElementById('stMain')).innerHTML =
+      'SGRC <span class="themeClr" >Cases</span>';
+    (<HTMLInputElement>document.getElementById('imgLogo')).style.width =
+      '164px';
     let loginName = this.route.snapshot.params['loginName'];
 
     if (loginName != '' && loginName != undefined) {
-      this.getToken(loginName);
+      this.getTokens(loginName);
+      // this.getToken(loginName);
     }
-    this.MessageType = ['Grievance', 'Request', 'Feedback', 'Enquiry']
+    this.MessageType = ['Grievance', 'Request', 'Feedback', 'Enquiry'];
 
-    this.Block = ['BH1', 'BH1', 'BH1', 'BH1']
+    this.Block = ['BH1', 'BH1', 'BH1', 'BH1'];
 
     const savedTab = sessionStorage.getItem('sgrcActiveTab');
     if (savedTab) {
@@ -193,8 +210,12 @@ export class SGRCComponenent implements OnInit {
     if (savedTab) {
       this.currentTab = savedTab;
       setTimeout(() => {
-        const tabElement = document.getElementById(`studentGrievance-${savedTab}`);
-        const tabButton = document.getElementById(`studentGrievance-${savedTab}-tab`);
+        const tabElement = document.getElementById(
+          `studentGrievance-${savedTab}`,
+        );
+        const tabButton = document.getElementById(
+          `studentGrievance-${savedTab}-tab`,
+        );
         if (tabElement && tabButton) {
           document.querySelectorAll('#nav-tab .btn').forEach((btn: Element) => {
             btn.classList.remove('active');
@@ -220,17 +241,12 @@ export class SGRCComponenent implements OnInit {
   ddlCategory: any = null;
   ddlSubCategory: any = null;
 
-
   SigningDate: NgbDateStruct;
   StartDate: NgbDateStruct;
   EndDate: NgbDateStruct;
 
-
-
-
   SubmitForm(item: any) {
     // console.log(item)
-
   }
 
   applyFilter(event: Event) {
@@ -240,22 +256,24 @@ export class SGRCComponenent implements OnInit {
 
   changeCollab(event: any) {
     let aa = event;
-
-
   }
-  VerifyDatas() {
-
-  }
-
-
+  VerifyDatas() {}
 
   VerifyData() {
     this.isInputDisabled = true;
     if (this.sgrcStatus === '') {
-      swal.fire({ title: 'SGRC', text: 'Please select status !', icon: 'error' });
+      swal.fire({
+        title: 'SGRC',
+        text: 'Please select status !',
+        icon: 'error',
+      });
       this.isInputDisabled = false;
     } else if (this.sgrcRemarks === '') {
-      swal.fire({ title: 'SGRC', text: 'Please enter remarks !', icon: 'error' });
+      swal.fire({
+        title: 'SGRC',
+        text: 'Please enter remarks !',
+        icon: 'error',
+      });
       this.isInputDisabled = false;
     } else {
       if (this.isBulkAction && this.selectedOpenCases.length > 0) {
@@ -264,22 +282,28 @@ export class SGRCComponenent implements OnInit {
         const denominations = {
           MasterId: this.ticketNumbers,
           Remarks: this.sgrcRemarks,
-          Status: this.sgrcStatus
+          Status: this.sgrcStatus,
         };
         this.responses = [];
         this.responses.push(denominations);
 
         this.Agreement.updateSGRCCases(this.responses[0]).subscribe({
-          next: data => {
+          next: (data) => {
             this.isInputDisabled = false;
             sessionStorage.setItem('sgrcActiveTab', this.currentTab);
-            swal.fire({ title: 'SGRC Cases', text: 'SGRC Case updated successfully!', icon: 'success' }).then(() => {
-              window.location.reload();
-            });
+            swal
+              .fire({
+                title: 'SGRC Cases',
+                text: 'SGRC Case updated successfully!',
+                icon: 'success',
+              })
+              .then(() => {
+                window.location.reload();
+              });
           },
-          error: err => {
+          error: (err) => {
             this.isInputDisabled = false;
-          }
+          },
         });
       }
     }
@@ -290,11 +314,11 @@ export class SGRCComponenent implements OnInit {
     let completed = 0;
     let failed = 0;
 
-    records.forEach(row => {
+    records.forEach((row) => {
       const payload = {
         MasterId: row.ticketNumber,
         Remarks: this.sgrcRemarks,
-        Status: this.sgrcStatus
+        Status: this.sgrcStatus,
       };
 
       this.Agreement.updateSGRCCases(payload).subscribe({
@@ -306,9 +330,10 @@ export class SGRCComponenent implements OnInit {
             this.isAllOpenSelected = false;
             this.isBulkAction = false;
             sessionStorage.setItem('sgrcActiveTab', this.currentTab);
-            const msg = failed > 0
-              ? `${completed} case(s) updated, ${failed} failed.`
-              : `${completed} case(s) updated successfully!`;
+            const msg =
+              failed > 0
+                ? `${completed} case(s) updated, ${failed} failed.`
+                : `${completed} case(s) updated successfully!`;
             const icon: any = failed > 0 ? 'warning' : 'success';
             swal.fire({ title: 'SGRC Cases', text: msg, icon }).then(() => {
               window.location.reload();
@@ -319,9 +344,13 @@ export class SGRCComponenent implements OnInit {
           failed++;
           if (completed + failed === records.length) {
             this.isInputDisabled = false;
-            swal.fire({ title: 'SGRC Cases', text: `${completed} updated, ${failed} failed.`, icon: 'warning' });
+            swal.fire({
+              title: 'SGRC Cases',
+              text: `${completed} updated, ${failed} failed.`,
+              icon: 'warning',
+            });
           }
-        }
+        },
       });
     });
   }
@@ -330,32 +359,29 @@ export class SGRCComponenent implements OnInit {
     fromEvent(this.search.nativeElement, 'keydown')
       .pipe(
         debounceTime(550),
-        map((x: any) => x['target']['value'])
+        map((x: any) => x['target']['value']),
       )
-      .subscribe(value => {
+      .subscribe((value) => {
         this.updateFilter(value);
       });
-
 
     fromEvent(this.searchOpen.nativeElement, 'keydown')
       .pipe(
         debounceTime(550),
-        map((x: any) => x['target']['value'])
+        map((x: any) => x['target']['value']),
       )
-      .subscribe(value => {
+      .subscribe((value) => {
         this.updateOpenFilter(value);
       });
 
     fromEvent(this.searchClose.nativeElement, 'keydown')
       .pipe(
         debounceTime(550),
-        map((x: any) => x['target']['value'])
+        map((x: any) => x['target']['value']),
       )
-      .subscribe(value => {
+      .subscribe((value) => {
         this.updateCloseFilter(value);
       });
-
-
   }
 
   updateFilter(val: any) {
@@ -365,134 +391,159 @@ export class SGRCComponenent implements OnInit {
     this.studentLists = this.tmpstudentLists.slice().filter((item: any) => {
       let searchStr = '';
       for (let i = 0; i < this.columns.length; i++) {
-        searchStr += (item[this.columns[i]]).toString().toLowerCase();
+        searchStr += item[this.columns[i]].toString().toLowerCase();
       }
       return searchStr.indexOf(val) !== -1 || !val;
     });
   }
 
-
   updateOpenFilter(val: any) {
     const value = val.toString().toLowerCase().trim();
     const count = this.columns.length;
     const keys = Object.keys(this.tmpstudentLists[0]);
-    this.studentListsOpenCases = this.tmpstudentListsOpenCases.slice().filter((item: any) => {
-      let searchStr = '';
-      for (let i = 0; i < this.columns.length; i++) {
-        searchStr += (item[this.columns[i]]).toString().toLowerCase();
-      }
-      return searchStr.indexOf(val) !== -1 || !val;
-    });
-
+    this.studentListsOpenCases = this.tmpstudentListsOpenCases
+      .slice()
+      .filter((item: any) => {
+        let searchStr = '';
+        for (let i = 0; i < this.columns.length; i++) {
+          searchStr += item[this.columns[i]].toString().toLowerCase();
+        }
+        return searchStr.indexOf(val) !== -1 || !val;
+      });
   }
 
   updateCloseFilter(val: any) {
     const value = val.toString().toLowerCase().trim();
     const count = this.columns.length;
     const keys = Object.keys(this.tmpstudentLists[0]);
-    this.studentListsClosedCases = this.tmpstudentListsClosedCases.slice().filter((item: any) => {
-      let searchStr = '';
-      for (let i = 0; i < this.columns.length; i++) {
-        searchStr += (item[this.columns[i]]).toString().toLowerCase();
-      }
-      return searchStr.indexOf(val) !== -1 || !val;
-    });
+    this.studentListsClosedCases = this.tmpstudentListsClosedCases
+      .slice()
+      .filter((item: any) => {
+        let searchStr = '';
+        for (let i = 0; i < this.columns.length; i++) {
+          searchStr += item[this.columns[i]].toString().toLowerCase();
+        }
+        return searchStr.indexOf(val) !== -1 || !val;
+      });
   }
 
-
   getToken(id: any) {
-
     this.authService.loginTemp(id).subscribe({
-      next: data => {
-
+      next: (data) => {
         this.storageService.saveUser(data);
         this.GetAllStudentsCases();
       },
       error: (err) => {
         this.isLoginFailed = true;
         swal.fire('Error', 'Failed to load event data', 'error');
-      }
+      },
     });
   }
 
+  private getTokens(loginName: string): void {
+    this.loadingIndicator = true;
+    const startTime = Date.now();
 
+    this.authService
+      .loginTemp(loginName)
+      .pipe()
+      .subscribe({
+        next: (data) => {
+          this.storageService.saveUser(data);
+          const authToken = this.storageService.getUser();
+          if (
+            !this.storageService.isLoggedIn() ||
+            authToken === 'Token Expired'
+          ) {
+            this.LoginFailed('Token Expired or Invalid Login');
+          } else {
+            this.isLoginFailed = false;
+            this.GetAllStudentsCases();
+          }
+        },
+        error: () => this.LoginFailed('Database Error'),
+      });
+  }
 
   openVerticalCenteredModal(ticketNumber: any) {
     this.ticketNumber = ticketNumber;
-    this.modalService.open(this.verticalCenteredModal, { centered: true }).result.then((result: string) => {
-      // console.log("Modal closed" + result);
-    }).catch((res: any) => { });
+    this.modalService
+      .open(this.verticalCenteredModal, { centered: true })
+      .result.then((result: string) => {
+        // console.log("Modal closed" + result);
+      })
+      .catch((res: any) => {});
   }
 
   onSave() {
-    swal.fire(
-      'Under Construction !',
-      '-------',
-      'error'
-    )
+    swal.fire('Under Construction !', '-------', 'error');
   }
-
 
   getIsShowColName(col: string) {
     if (col == 'FileName') {
       return true;
-    }
-    else {
+    } else {
       return false;
     }
-
   }
 
   onSelectFile(a: any) {
     window.open(a['fileName'], '_blank');
   }
-    onSelectFiles(remoteUrl: string): void {
-      swal.fire({ title: 'Downloading...', didOpen: () => { swal.showLoading(null); } });
-  
-      this.mouDocumentsService.downloadMOUFile(remoteUrl).subscribe({
-        next: (blob: Blob) => {
-          const downloadUrl = window.URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = downloadUrl;
-  
-          const fileName = remoteUrl.split('/').pop() || 'Document.pdf';
-          link.download = fileName;
-  
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          window.URL.revokeObjectURL(downloadUrl);
-  
-          swal.close();
-        },
-        error: async (err) => {
-          swal.close();
-          if (err.error instanceof Blob) {
-            const errorMsg = JSON.parse(await err.error.text());
-            swal.fire('Error', errorMsg.message || 'Download failed', 'error');
-          } else {
-            swal.fire('Error', 'Could not connect to the server', 'error');
-          }
-        }
-      });
-    }
+  onSelectFiles(remoteUrl: string): void {
+    swal.fire({
+      title: 'Downloading...',
+      didOpen: () => {
+        swal.showLoading(null);
+      },
+    });
 
+    this.mouDocumentsService.downloadMOUFile(remoteUrl).subscribe({
+      next: (blob: Blob) => {
+        const downloadUrl = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+
+        const fileName = remoteUrl.split('/').pop() || 'Document.pdf';
+        link.download = fileName;
+
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(downloadUrl);
+
+        swal.close();
+      },
+      error: async (err) => {
+        swal.close();
+        if (err.error instanceof Blob) {
+          const errorMsg = JSON.parse(await err.error.text());
+          swal.fire('Error', errorMsg.message || 'Download failed', 'error');
+        } else {
+          swal.fire('Error', 'Could not connect to the server', 'error');
+        }
+      },
+    });
+  }
 
   onSelect(a: any) {
     this.isBulkAction = false;
     this.sgrcStatus = '';
     this.sgrcRemarks = '';
     this.ticketNumbers = a['ticketNumber'];
-    this.modalService.open(this.viewDescModal, { size: 'sm' }).result.then((result) => {
-      // console.log("Modal closed" + result);
-    }).catch((res) => { });
+    this.modalService
+      .open(this.viewDescModal, { size: 'sm' })
+      .result.then((result) => {
+        // console.log("Modal closed" + result);
+      })
+      .catch((res) => {});
   }
 
   toggleSelectAllOpen(event: any): void {
     this.isAllOpenSelected = event.target.checked;
     if (this.isAllOpenSelected) {
       this.selectedOpenCases = this.studentListsOpenCases
-        ? [...this.studentListsOpenCases.filter(x => x.status === 'O')]
+        ? [...this.studentListsOpenCases.filter((x) => x.status === 'O')]
         : [];
     } else {
       this.selectedOpenCases = [];
@@ -500,32 +551,42 @@ export class SGRCComponenent implements OnInit {
   }
 
   toggleOpenRowSelection(row: any): void {
-    const idx = this.selectedOpenCases.findIndex(r => r.ticketNumber === row.ticketNumber);
+    const idx = this.selectedOpenCases.findIndex(
+      (r) => r.ticketNumber === row.ticketNumber,
+    );
     if (idx > -1) {
       this.selectedOpenCases.splice(idx, 1);
     } else {
       this.selectedOpenCases.push(row);
     }
-    const totalOpen = (this.studentListsOpenCases || []).filter(x => x.status === 'O').length;
-    this.isAllOpenSelected = totalOpen > 0 && this.selectedOpenCases.length === totalOpen;
+    const totalOpen = (this.studentListsOpenCases || []).filter(
+      (x) => x.status === 'O',
+    ).length;
+    this.isAllOpenSelected =
+      totalOpen > 0 && this.selectedOpenCases.length === totalOpen;
   }
 
   isOpenRowSelected(row: any): boolean {
-    return this.selectedOpenCases.some(r => r.ticketNumber === row.ticketNumber);
+    return this.selectedOpenCases.some(
+      (r) => r.ticketNumber === row.ticketNumber,
+    );
   }
 
   bulkTakeAction(): void {
     this.isBulkAction = true;
     this.sgrcStatus = '';
     this.sgrcRemarks = '';
-    this.modalService.open(this.viewDescModal, { size: 'sm' }).result.then((result) => {
-      // console.log("Modal closed" + result);
-    }).catch((res) => { });
+    this.modalService
+      .open(this.viewDescModal, { size: 'sm' })
+      .result.then((result) => {
+        // console.log("Modal closed" + result);
+      })
+      .catch((res) => {});
   }
 
   exportToExcel(): void {
     const fileName = 'SGRC-Cases-Details.xlsx';
-    const exportedData = this.studentLists.map(item => ({
+    const exportedData = this.studentLists.map((item) => ({
       studentName: item.name,
       email: item.email,
       phone: item.phone,
@@ -534,26 +595,31 @@ export class SGRCComponenent implements OnInit {
       subject: item.subject,
       Nature: item.nature,
       createdOn: this.formatDate(item.createdOn),
-      Status: item.status=='O' ? 'Open':item.status=='C'?'Closed':'-',
-      Remarks: item.remarksDetails =='' || item.remarksDetails ==null  ? 'NA' : item.remarksDetails ,
+      Status: item.status == 'O' ? 'Open' : item.status == 'C' ? 'Closed' : '-',
+      Remarks:
+        item.remarksDetails == '' || item.remarksDetails == null
+          ? 'NA'
+          : item.remarksDetails,
     }));
 
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
-        const wscols = Array(17).fill({ wpx: 250 });
-        ws['!cols'] = wscols;
-      
-        const wb: XLSX.WorkBook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-        const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([blobData], { type: 'application/octet-stream' }));
-        link.download = fileName;
-        link.click();
+    const wscols = Array(17).fill({ wpx: 250 });
+    ws['!cols'] = wscols;
+
+    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(
+      new Blob([blobData], { type: 'application/octet-stream' }),
+    );
+    link.download = fileName;
+    link.click();
   }
 
-    exportToExcelClosedCases(): void {
+  exportToExcelClosedCases(): void {
     const fileName = 'SGRC-Closed-Cases-Details.xlsx';
-    const exportedData = this.studentListsClosedCases.map(item => ({
+    const exportedData = this.studentListsClosedCases.map((item) => ({
       studentName: item.name,
       email: item.email,
       phone: item.phone,
@@ -562,27 +628,32 @@ export class SGRCComponenent implements OnInit {
       subject: item.subject,
       Nature: item.nature,
       createdOn: this.formatDate(item.createdOn),
-      Status: item.status=='O' ? 'Open':item.status=='C'?'Closed':'-',
-      Remarks: item.remarksDetails =='' || item.remarksDetails ==null  ? 'NA' : item.remarksDetails ,
+      Status: item.status == 'O' ? 'Open' : item.status == 'C' ? 'Closed' : '-',
+      Remarks:
+        item.remarksDetails == '' || item.remarksDetails == null
+          ? 'NA'
+          : item.remarksDetails,
     }));
 
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
-        const wscols = Array(17).fill({ wpx: 250 });  
-        ws['!cols'] = wscols;
-      
-        const wb: XLSX.WorkBook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-        const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([blobData], { type: 'application/octet-stream' }));
-        link.download = fileName;
-        link.click();
+    const wscols = Array(17).fill({ wpx: 250 });
+    ws['!cols'] = wscols;
+
+    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(
+      new Blob([blobData], { type: 'application/octet-stream' }),
+    );
+    link.download = fileName;
+    link.click();
   }
 
-    exportToExcelOpenCases(): void {
+  exportToExcelOpenCases(): void {
     const fileName = 'SGRC-Open-Cases-Details.xlsx';
-    const exportedData = this.studentListsOpenCases.map(item => ({
-       studentName: item.name,
+    const exportedData = this.studentListsOpenCases.map((item) => ({
+      studentName: item.name,
       email: item.email,
       phone: item.phone,
       description: item.description,
@@ -590,47 +661,51 @@ export class SGRCComponenent implements OnInit {
       subject: item.subject,
       Nature: item.nature,
       createdOn: this.formatDate(item.createdOn),
-      Status: item.status=='O' ? 'Open':item.status=='C'?'Closed':'-',
-      Remarks: item.remarksDetails =='' || item.remarksDetails ==null  ? 'NA' : item.remarksDetails ,
+      Status: item.status == 'O' ? 'Open' : item.status == 'C' ? 'Closed' : '-',
+      Remarks:
+        item.remarksDetails == '' || item.remarksDetails == null
+          ? 'NA'
+          : item.remarksDetails,
     }));
 
     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
-        const wscols = Array(17).fill({ wpx: 250 }); 
-        ws['!cols'] = wscols;
-      
-        const wb: XLSX.WorkBook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-        const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([blobData], { type: 'application/octet-stream' }));
-        link.download = fileName;
-        link.click();
+    const wscols = Array(17).fill({ wpx: 250 });
+    ws['!cols'] = wscols;
+
+    const wb: XLSX.WorkBook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+    const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(
+      new Blob([blobData], { type: 'application/octet-stream' }),
+    );
+    link.download = fileName;
+    link.click();
   }
 
   onSelectClosedcases(a: any) {
-
     this.IdClosedCase = a['id'];
-    this.studendGservicelocal.GetAllStudentsCasesRemarks(this.IdClosedCase).subscribe(
-      (response) => {
-        if (response.item1.length > 0) {
-          this.studentClosedCasesRemarks = response.item1;
-
-        } else {
-          this.studentClosedCasesRemarks = [];
-        }
-        this.modalService.open(this.viewDescModal2, { size: 'sm' }).result.then(
-          (result) => {
-            // console.log("Modal closed" + result);
+    this.studendGservicelocal
+      .GetAllStudentsCasesRemarks(this.IdClosedCase)
+      .subscribe(
+        (response) => {
+          if (response.item1.length > 0) {
+            this.studentClosedCasesRemarks = response.item1;
+          } else {
+            this.studentClosedCasesRemarks = [];
           }
-        ).catch((res) => { });
-
-      },
-      (error) => {
-        console.error("Error fetching data:", error);
-      }
-    );
+          this.modalService
+            .open(this.viewDescModal2, { size: 'sm' })
+            .result.then((result) => {
+              // console.log("Modal closed" + result);
+            })
+            .catch((res) => {});
+        },
+        (error) => {
+          console.error('Error fetching data:', error);
+        },
+      );
   }
-
 
   GetAllStudentsCases(): void {
     this.loadingIndicator = true;
@@ -639,8 +714,12 @@ export class SGRCComponenent implements OnInit {
         this.tmpstudentLists = response.item1;
         this.studentLists = response.item1;
         this.FilteredstudentLists = this.studentLists;
-        this.studentListsOpenCases = this.studentLists.filter(x => x["status"] === 'O');
-        this.studentListsClosedCases = this.studentLists.filter(x => x["status"] === 'C');
+        this.studentListsOpenCases = this.studentLists.filter(
+          (x) => x['status'] === 'O',
+        );
+        this.studentListsClosedCases = this.studentLists.filter(
+          (x) => x['status'] === 'C',
+        );
         this.tmpstudentListsOpenCases = this.studentListsOpenCases;
         this.tmpstudentListsClosedCases = this.studentListsClosedCases;
         this.loadingIndicator = false;
@@ -648,12 +727,11 @@ export class SGRCComponenent implements OnInit {
         this.columns = [];
         this.headHtmlData = [];
 
-
         this.headHtmlData = this.studentLists[0];
         this.columns = Object.keys(this.studentLists[0]);
         this.columns = this.columns.filter((item: any) => item !== 'fileName');
-        this.columns.push()
-        
+        this.columns.push();
+
         this.restoreActiveTab();
         this.loadingIndicator = false;
       } else {
@@ -675,16 +753,19 @@ export class SGRCComponenent implements OnInit {
       return;
     }
 
-    this.FilteredstudentLists = this.studentLists.filter(item => {
+    this.FilteredstudentLists = this.studentLists.filter((item) => {
       return Object.entries(item).some(([key, val]) => {
         if (val !== null && val !== undefined) {
           let valueString = String(val).toLowerCase();
 
           if (key === 'ticketNumber') {
-            const numericId = Number(val); 
+            const numericId = Number(val);
 
             if (!isNaN(numericId)) {
-              return numericId.toString().includes(query) || `SG-${numericId}`.includes(query);
+              return (
+                numericId.toString().includes(query) ||
+                `SG-${numericId}`.includes(query)
+              );
             }
           }
 
@@ -704,7 +785,7 @@ export class SGRCComponenent implements OnInit {
       return;
     }
 
-    this.studentListsOpenCases = this.studentListsOpenCases.filter(item => {
+    this.studentListsOpenCases = this.studentListsOpenCases.filter((item) => {
       return Object.entries(item).some(([key, val]) => {
         if (val !== null && val !== undefined) {
           let valueString = String(val).toLowerCase();
@@ -713,7 +794,10 @@ export class SGRCComponenent implements OnInit {
             const numericId = Number(val); // Convert the ticket number to a number
 
             if (!isNaN(numericId)) {
-              return numericId.toString().includes(query) || `SG-${numericId}`.includes(query);
+              return (
+                numericId.toString().includes(query) ||
+                `SG-${numericId}`.includes(query)
+              );
             }
           }
 
@@ -733,27 +817,32 @@ export class SGRCComponenent implements OnInit {
       return;
     }
 
-    this.studentListsClosedCases = this.studentListsClosedCases.filter(item => {
-      return Object.entries(item).some(([key, val]) => {
-        if (val !== null && val !== undefined) {
-          let valueString = String(val).toLowerCase();
+    this.studentListsClosedCases = this.studentListsClosedCases.filter(
+      (item) => {
+        return Object.entries(item).some(([key, val]) => {
+          if (val !== null && val !== undefined) {
+            let valueString = String(val).toLowerCase();
 
-          if (key === 'ticketNumber') {
-            const numericId = Number(val);
-            if (!isNaN(numericId)) {
-              return numericId.toString().includes(query) || `SG-${numericId}`.includes(query);
+            if (key === 'ticketNumber') {
+              const numericId = Number(val);
+              if (!isNaN(numericId)) {
+                return (
+                  numericId.toString().includes(query) ||
+                  `SG-${numericId}`.includes(query)
+                );
+              }
             }
+            return valueString.includes(query);
           }
-          return valueString.includes(query);
-        }
-        return false;
-      });
-    });
+          return false;
+        });
+      },
+    );
   }
   onTabClick(tabType: string): void {
     this.currentTab = tabType;
     sessionStorage.setItem('sgrcActiveTab', tabType);
-    this.searchQuery = "";
+    this.searchQuery = '';
     this.selectedOpenCases = [];
     this.isAllOpenSelected = false;
     this.isBulkAction = false;
@@ -766,13 +855,13 @@ export class SGRCComponenent implements OnInit {
       title: 'Login Failed',
       text: 'Login details are Invalid!',
       icon: 'warning',
-    })
+    });
     const element = document.getElementById('SGRCCases');
     if (element) {
       element.hidden = true;
     }
   }
- 
+
   pageSize: number = 5;
   pageOptions: number[] = [5, 10, 15, 20, 25];
 
@@ -780,41 +869,53 @@ export class SGRCComponenent implements OnInit {
   openOffset: number = 0;
   closedOffset: number = 0;
 
-  TabsLogic():void {
-     const savedTab = sessionStorage.getItem('sgrcActiveTab');
+  TabsLogic(): void {
+    const savedTab = sessionStorage.getItem('sgrcActiveTab');
     if (savedTab) {
       this.currentTab = savedTab;
     }
-}
-resetPagination() {
+  }
+  resetPagination() {
     this.loadingIndicator = true;
-    
+
     this.allOffset = 0;
     this.openOffset = 0;
     this.closedOffset = 0;
 
     setTimeout(() => {
-        this.loadingIndicator = false;
-        this.cdRef.detectChanges(); 
+      this.loadingIndicator = false;
+      this.cdRef.detectChanges();
     }, 400);
-}
+  }
 
-changePage(tab: string, direction: number) {
-    this.loadingIndicator = true; 
-    
+  changePage(tab: string, direction: number) {
+    this.loadingIndicator = true;
+
     if (tab === 'all') this.allOffset += direction;
     else if (tab === 'open') this.openOffset += direction;
     else if (tab === 'closed') this.closedOffset += direction;
 
     setTimeout(() => {
-        this.loadingIndicator = false;
-        this.cdRef.detectChanges();
+      this.loadingIndicator = false;
+      this.cdRef.detectChanges();
     }, 300);
-}
-  get totalPagesAll() { return Math.ceil((this.FilteredstudentLists?.length || 0) / this.pageSize) || 1; }
-  get totalPagesOpen() { return Math.ceil((this.studentListsOpenCases?.length || 0) / this.pageSize) || 1; }
-  get totalPagesClosed() { return Math.ceil((this.studentListsClosedCases?.length || 0) / this.pageSize) || 1; }
- 
+  }
+  get totalPagesAll() {
+    return (
+      Math.ceil((this.FilteredstudentLists?.length || 0) / this.pageSize) || 1
+    );
+  }
+  get totalPagesOpen() {
+    return (
+      Math.ceil((this.studentListsOpenCases?.length || 0) / this.pageSize) || 1
+    );
+  }
+  get totalPagesClosed() {
+    return (
+      Math.ceil((this.studentListsClosedCases?.length || 0) / this.pageSize) ||
+      1
+    );
+  }
 }
 
 // import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, Inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
@@ -852,7 +953,6 @@ changePage(tab: string, direction: number) {
 
 //   isLoginFailed = false;
 //   currentTab: string = 'all';
-
 
 //   @ViewChild('ngSelectComponent') ngSelectComponent: NgSelectComponent;
 //   @ViewChild('ngSelectComponentStream') ngSelectComponentStream: NgSelectComponent;
@@ -937,7 +1037,6 @@ changePage(tab: string, direction: number) {
 //   tmpstudentListsOpenCases: any[];
 //   tmpstudentListsClosedCases: any[];
 
-
 //   dataSource: MatTableDataSource<any>;
 //   dataSourceOpen: MatTableDataSource<any>;
 //   dataSourceClose: MatTableDataSource<any>;
@@ -949,12 +1048,9 @@ changePage(tab: string, direction: number) {
 //   @ViewChild('paginator1') paginator1: MatPaginator;
 //   @ViewChild('sort1') sort1: MatSort;
 
-
 //   @ViewChild('paginator2') paginator2: MatPaginator;
 //   @ViewChild('sort2') sort2: MatSort;
 //   IdClosedCase: any;
-
-
 
 //   //'MoU <span class="themeClr" >Dashboard</span>'
 //   constructor(private Agreement: AgreementEntryService,
@@ -1046,13 +1142,9 @@ changePage(tab: string, direction: number) {
 //   ddlCategory: any = null;
 //   ddlSubCategory: any = null;
 
-
 //   SigningDate: NgbDateStruct;
 //   StartDate: NgbDateStruct;
 //   EndDate: NgbDateStruct;
-
-
-
 
 //   SubmitForm(item: any) {
 //     console.log(item)
@@ -1067,13 +1159,10 @@ changePage(tab: string, direction: number) {
 //   changeCollab(event: any) {
 //     let aa = event;
 
-
 //   }
 //   VerifyDatas() {
 
 //   }
-
-
 
 //   VerifyData() {
 //     this.isInputDisabled = true;
@@ -1118,9 +1207,6 @@ changePage(tab: string, direction: number) {
 //         }
 //       });
 
-
-
-
 //     }
 //   }
 
@@ -1133,7 +1219,6 @@ changePage(tab: string, direction: number) {
 //       .subscribe(value => {
 //         this.updateFilter(value);
 //       });
-
 
 //     fromEvent(this.searchOpen.nativeElement, 'keydown')
 //       .pipe(
@@ -1153,7 +1238,6 @@ changePage(tab: string, direction: number) {
 //         this.updateCloseFilter(value);
 //       });
 
-
 //   }
 
 //   updateFilter(val: any) {
@@ -1168,7 +1252,6 @@ changePage(tab: string, direction: number) {
 //       return searchStr.indexOf(val) !== -1 || !val;
 //     });
 //   }
-
 
 //   updateOpenFilter(val: any) {
 //     const value = val.toString().toLowerCase().trim();
@@ -1197,7 +1280,6 @@ changePage(tab: string, direction: number) {
 //     });
 //   }
 
-
 //   getToken(id: any) {
 
 //     this.authService.loginTemp(id).subscribe({
@@ -1212,8 +1294,6 @@ changePage(tab: string, direction: number) {
 //       }
 //     });
 //   }
-
-
 
 //   openVerticalCenteredModal(ticketNumber: any) {
 //     this.ticketNumber = ticketNumber;
@@ -1230,7 +1310,6 @@ changePage(tab: string, direction: number) {
 //     )
 //   }
 
-
 //   getIsShowColName(col: string) {
 //     if (col == 'FileName') {
 //       return true;
@@ -1244,7 +1323,6 @@ changePage(tab: string, direction: number) {
 //   onSelectFile(a: any) {
 //     window.open(a['fileName'], '_blank');
 //   }
-
 
 //   onSelect(a: any) {
 //     let aa = a;
@@ -1272,7 +1350,7 @@ changePage(tab: string, direction: number) {
 //     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
 //         const wscols = Array(17).fill({ wpx: 250 }); // Set uniform column widths
 //         ws['!cols'] = wscols;
-      
+
 //         const wb: XLSX.WorkBook = XLSX.utils.book_new();
 //         XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
 //         const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
@@ -1300,7 +1378,7 @@ changePage(tab: string, direction: number) {
 //     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
 //         const wscols = Array(17).fill({ wpx: 250 }); // Set uniform column widths
 //         ws['!cols'] = wscols;
-      
+
 //         const wb: XLSX.WorkBook = XLSX.utils.book_new();
 //         XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
 //         const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
@@ -1328,7 +1406,7 @@ changePage(tab: string, direction: number) {
 //     const ws: XLSX.WorkSheet = XLSX.utils.json_to_sheet(exportedData);
 //         const wscols = Array(17).fill({ wpx: 250 }); // Set uniform column widths
 //         ws['!cols'] = wscols;
-      
+
 //         const wb: XLSX.WorkBook = XLSX.utils.book_new();
 //         XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
 //         const blobData = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
@@ -1363,7 +1441,6 @@ changePage(tab: string, direction: number) {
 //     );
 //   }
 
-
 //   GetAllStudentsCases(): void {
 //     this.loadingIndicator = true;
 //     this.studendGservicelocal.GetAllStudentsCases().subscribe((response) => {
@@ -1380,12 +1457,11 @@ changePage(tab: string, direction: number) {
 //         this.columns = [];
 //         this.headHtmlData = [];
 
-
 //         this.headHtmlData = this.studentLists[0];
 //         this.columns = Object.keys(this.studentLists[0]);
 //         this.columns = this.columns.filter((item: any) => item !== 'fileName');
 //         this.columns.push()
-        
+
 //         // Restore tab after data is loaded
 //         this.restoreActiveTab();
 //         this.loadingIndicator = false;
@@ -1512,13 +1588,7 @@ changePage(tab: string, direction: number) {
 //     this.resetPagination(); // Reset pages when switching tabs
 //     this.GetAllStudentsCases();
 
-
-     
 //   }
-
-
-
-
 
 //   LoginFailed(_NewError: any) {
 //     this.isLoginFailed = true;
@@ -1533,7 +1603,6 @@ changePage(tab: string, direction: number) {
 //     }
 //   }
 
- 
 //   pageSize: number = 5;
 //   pageOptions: number[] = [5, 10, 15, 20, 25];
 
@@ -1541,8 +1610,6 @@ changePage(tab: string, direction: number) {
 //   openOffset: number = 0;
 //   closedOffset: number = 0;
 
-  
-  
 //   TabsLogic():void {
 //      const savedTab = sessionStorage.getItem('sgrcActiveTab');
 //     if (savedTab) {
@@ -1551,20 +1618,20 @@ changePage(tab: string, direction: number) {
 // }
 // resetPagination() {
 //     this.loadingIndicator = true;
-    
+
 //     this.allOffset = 0;
 //     this.openOffset = 0;
 //     this.closedOffset = 0;
 
 //     setTimeout(() => {
 //         this.loadingIndicator = false;
-//         this.cdRef.detectChanges(); 
+//         this.cdRef.detectChanges();
 //     }, 400);
 // }
 
 // changePage(tab: string, direction: number) {
 //     this.loadingIndicator = true; // Show loader
-    
+
 //     if (tab === 'all') this.allOffset += direction;
 //     else if (tab === 'open') this.openOffset += direction;
 //     else if (tab === 'closed') this.closedOffset += direction;
@@ -1580,7 +1647,4 @@ changePage(tab: string, direction: number) {
 //   get totalPagesOpen() { return Math.ceil((this.studentListsOpenCases?.length || 0) / this.pageSize) || 1; }
 //   get totalPagesClosed() { return Math.ceil((this.studentListsClosedCases?.length || 0) / this.pageSize) || 1; }
 
-
-   
- 
 // }
