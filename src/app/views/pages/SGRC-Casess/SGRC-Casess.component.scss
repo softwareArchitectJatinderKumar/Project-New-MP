@@ -11,6 +11,45 @@
    background-color: #FD6C04;  color: black; 
 }
 
+.sgrc-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3.5rem 1.5rem;
+  margin: 1.5rem auto;
+  max-width: 540px;
+  text-align: center;
+  background-color: #f8f9fa;
+  border: 1px dashed #ced4da;
+  border-radius: 0.75rem;
+
+  .sgrc-empty-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background-color: rgba(253, 108, 4, 0.12);
+    color: #FD6C04;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .sgrc-empty-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #212529;
+    margin-bottom: 0.4rem;
+  }
+
+  .sgrc-empty-subtitle {
+    font-size: 0.92rem;
+    color: #6c757d;
+    margin-bottom: 0;
+  }
+}
+
 // .ng-select .ng-select-container {
 //   min-height: 20px;
 // }

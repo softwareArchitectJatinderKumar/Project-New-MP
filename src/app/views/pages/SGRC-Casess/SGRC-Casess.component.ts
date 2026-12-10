@@ -111,18 +111,20 @@ export class SGRCComponenent implements OnInit {
     totalSelected: '',
   };
   ColumnMode = ColumnMode;
-  columns: any;
+  columns: any[] = [];
   headHtmlData: any[] = [];
-  studentLists: any[];
-  studentListsOpenCases: any[];
-  studentListsClosedCases: any[];
+  studentLists: any[] = [];
+  studentListsOpenCases: any[] = [];
+  studentListsClosedCases: any[] = [];
   //Changes 5-Feb-24
-  studentClosedCasesRemarks: any[];
-  studentListsClosedCasesIdWiseRemarks: any[];
+  studentClosedCasesRemarks: any[] = [];
+  studentListsClosedCasesIdWiseRemarks: any[] = [];
 
-  tmpstudentLists: any[];
-  tmpstudentListsOpenCases: any[];
-  tmpstudentListsClosedCases: any[];
+  tmpstudentLists: any[] = [];
+  tmpstudentListsOpenCases: any[] = [];
+  tmpstudentListsClosedCases: any[] = [];
+  hasLoaded: boolean = false;
+  apiError: boolean = false;
 
   dataSource: MatTableDataSource<any>;
   dataSourceOpen: MatTableDataSource<any>;
@@ -356,32 +358,38 @@ export class SGRCComponenent implements OnInit {
   }
 
   ngAfterViewInit(): void {
-    fromEvent(this.search.nativeElement, 'keydown')
-      .pipe(
-        debounceTime(550),
-        map((x: any) => x['target']['value']),
-      )
-      .subscribe((value) => {
-        this.updateFilter(value);
-      });
+    if (this.search?.nativeElement) {
+      fromEvent(this.search.nativeElement, 'keydown')
+        .pipe(
+          debounceTime(550),
+          map((x: any) => x['target']['value']),
+        )
+        .subscribe((value) => {
+          this.updateFilter(value);
+        });
+    }
 
-    fromEvent(this.searchOpen.nativeElement, 'keydown')
-      .pipe(
-        debounceTime(550),
-        map((x: any) => x['target']['value']),
-      )
-      .subscribe((value) => {
-        this.updateOpenFilter(value);
-      });
+    if (this.searchOpen?.nativeElement) {
+      fromEvent(this.searchOpen.nativeElement, 'keydown')
+        .pipe(
+          debounceTime(550),
+          map((x: any) => x['target']['value']),
+        )
+        .subscribe((value) => {
+          this.updateOpenFilter(value);
+        });
+    }
 
-    fromEvent(this.searchClose.nativeElement, 'keydown')
-      .pipe(
-        debounceTime(550),
-        map((x: any) => x['target']['value']),
-      )
-      .subscribe((value) => {
-        this.updateCloseFilter(value);
-      });
+    if (this.searchClose?.nativeElement) {
+      fromEvent(this.searchClose.nativeElement, 'keydown')
+        .pipe(
+          debounceTime(550),
+          map((x: any) => x['target']['value']),
+        )
+        .subscribe((value) => {
+          this.updateCloseFilter(value);
+        });
+    }
   }
 
   updateFilter(val: any) {
@@ -585,6 +593,10 @@ export class SGRCComponenent implements OnInit {
   }
 
   exportToExcel(): void {
+    if (!this.studentLists?.length) {
+      swal.fire('No Data', 'No records available to export.', 'info');
+      return;
+    }
     const fileName = 'SGRC-Cases-Details.xlsx';
     const exportedData = this.studentLists.map((item) => ({
       studentName: item.name,
@@ -618,6 +630,10 @@ export class SGRCComponenent implements OnInit {
   }
 
   exportToExcelClosedCases(): void {
+    if (!this.studentListsClosedCases?.length) {
+      swal.fire('No Data', 'No closed case records available to export.', 'info');
+      return;
+    }
     const fileName = 'SGRC-Closed-Cases-Details.xlsx';
     const exportedData = this.studentListsClosedCases.map((item) => ({
       studentName: item.name,
@@ -651,6 +667,10 @@ export class SGRCComponenent implements OnInit {
   }
 
   exportToExcelOpenCases(): void {
+    if (!this.studentListsOpenCases?.length) {
+      swal.fire('No Data', 'No open case records available to export.', 'info');
+      return;
+    }
     const fileName = 'SGRC-Open-Cases-Details.xlsx';
     const exportedData = this.studentListsOpenCases.map((item) => ({
       studentName: item.name,
@@ -709,44 +729,76 @@ export class SGRCComponenent implements OnInit {
 
   GetAllStudentsCases(): void {
     this.loadingIndicator = true;
-    this.studendGservicelocal.GetAllStudentsCases().subscribe((response) => {
-      if (response.item1.length > 0) {
-        this.tmpstudentLists = response.item1;
-        this.studentLists = response.item1;
-        this.FilteredstudentLists = this.studentLists;
-        this.studentListsOpenCases = this.studentLists.filter(
-          (x) => x['status'] === 'O',
-        );
-        this.studentListsClosedCases = this.studentLists.filter(
-          (x) => x['status'] === 'C',
-        );
-        this.tmpstudentListsOpenCases = this.studentListsOpenCases;
-        this.tmpstudentListsClosedCases = this.studentListsClosedCases;
+    this.apiError = false;
+    this.studendGservicelocal.GetAllStudentsCases().subscribe({
+      next: (response) => {
+        const items = response?.item1;
+        if (Array.isArray(items) && items.length > 0) {
+          this.tmpstudentLists = items;
+          this.studentLists = items;
+          this.FilteredstudentLists = this.studentLists;
+          this.studentListsOpenCases = this.studentLists.filter(
+            (x) => x['status'] === 'O',
+          );
+          this.studentListsClosedCases = this.studentLists.filter(
+            (x) => x['status'] === 'C',
+          );
+          this.tmpstudentListsOpenCases = this.studentListsOpenCases;
+          this.tmpstudentListsClosedCases = this.studentListsClosedCases;
+
+          this.columns = [];
+          this.headHtmlData = [];
+
+          this.headHtmlData = this.studentLists[0];
+          this.columns = Object.keys(this.studentLists[0]).filter(
+            (item: any) => item !== 'fileName',
+          );
+
+          this.restoreActiveTab();
+          this.hasLoaded = true;
+          this.loadingIndicator = false;
+        } else {
+          this.resetCasesData();
+          this.restoreActiveTab();
+          this.hasLoaded = true;
+          this.loadingIndicator = false;
+        }
+      },
+      error: (err) => {
+        console.error('Error fetching student cases:', err);
+        this.resetCasesData();
+        this.apiError = true;
+        this.hasLoaded = true;
         this.loadingIndicator = false;
-
-        this.columns = [];
-        this.headHtmlData = [];
-
-        this.headHtmlData = this.studentLists[0];
-        this.columns = Object.keys(this.studentLists[0]);
-        this.columns = this.columns.filter((item: any) => item !== 'fileName');
-        this.columns.push();
-
-        this.restoreActiveTab();
-        this.loadingIndicator = false;
-      } else {
-        this.studentLists = [];
-      }
+        this.cdRef.detectChanges();
+      },
     });
   }
 
-  searchQuery: any;
-  FilteredstudentLists: any[];
+  private resetCasesData(): void {
+    this.tmpstudentLists = [];
+    this.studentLists = [];
+    this.FilteredstudentLists = [];
+    this.studentListsOpenCases = [];
+    this.studentListsClosedCases = [];
+    this.tmpstudentListsOpenCases = [];
+    this.tmpstudentListsClosedCases = [];
+    this.columns = [];
+    this.headHtmlData = [];
+  }
+
+  searchQuery: any = '';
+  FilteredstudentLists: any[] = [];
   @ViewChild('table') table: ElementRef;
 
   DataSearch() {
     this.resetPagination();
     const query = this.searchQuery?.trim().toLowerCase() || '';
+
+    if (!this.studentLists || this.studentLists.length === 0) {
+      this.FilteredstudentLists = [];
+      return;
+    }
 
     if (!query) {
       this.FilteredstudentLists = this.studentLists;
@@ -780,12 +832,17 @@ export class SGRCComponenent implements OnInit {
     this.resetPagination();
     const query = this.searchQuery?.trim().toLowerCase() || '';
 
-    if (!query) {
-      this.GetAllStudentsCases();
+    if (!this.tmpstudentListsOpenCases || this.tmpstudentListsOpenCases.length === 0) {
+      this.studentListsOpenCases = [];
       return;
     }
 
-    this.studentListsOpenCases = this.studentListsOpenCases.filter((item) => {
+    if (!query) {
+      this.studentListsOpenCases = this.tmpstudentListsOpenCases;
+      return;
+    }
+
+    this.studentListsOpenCases = this.tmpstudentListsOpenCases.filter((item) => {
       return Object.entries(item).some(([key, val]) => {
         if (val !== null && val !== undefined) {
           let valueString = String(val).toLowerCase();
@@ -811,13 +868,18 @@ export class SGRCComponenent implements OnInit {
   DataSearchClosed() {
     this.resetPagination();
     const query = this.searchQuery?.trim().toLowerCase() || '';
-    if (!query) {
-      this.GetAllStudentsCases();
 
+    if (!this.tmpstudentListsClosedCases || this.tmpstudentListsClosedCases.length === 0) {
+      this.studentListsClosedCases = [];
       return;
     }
 
-    this.studentListsClosedCases = this.studentListsClosedCases.filter(
+    if (!query) {
+      this.studentListsClosedCases = this.tmpstudentListsClosedCases;
+      return;
+    }
+
+    this.studentListsClosedCases = this.tmpstudentListsClosedCases.filter(
       (item) => {
         return Object.entries(item).some(([key, val]) => {
           if (val !== null && val !== undefined) {

@@ -34,6 +34,42 @@
                         <div class="card-body">
                             <h6 class="card-title d-flex justify-content-center fs-4 text-success">Student Grievance All
                                 Cases</h6>
+
+                            <div *ngIf="loadingIndicator && !hasLoaded" class="text-center py-5">
+                                <div class="spinner-border text-warning" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="text-muted mt-2 mb-0">Loading student grievance cases...</p>
+                            </div>
+
+                            <ng-container *ngIf="hasLoaded && studentLists.length === 0">
+                                <div class="sgrc-empty-state">
+                                    <div class="sgrc-empty-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                                            <path
+                                                d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                    <h5 class="sgrc-empty-title">
+                                        {{ apiError ? 'Unable to Load Student Grievance Cases' : 'No Student Grievance Cases Found' }}
+                                    </h5>
+                                    <p class="sgrc-empty-subtitle">
+                                        {{ apiError
+                                            ? 'We encountered an issue while fetching the records. Please try again.'
+                                            : 'There are currently no student grievance records available to display.' }}
+                                    </p>
+                                    <button type="button" class="btn btn-sm btn-outline-dark mt-3"
+                                        (click)="GetAllStudentsCases()">
+                                        Refresh
+                                    </button>
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="studentLists.length > 0">
                             <div class="row d-flex justify-content-center p-3 mx-5 ">
                                 <div class="col-sm-3">
                                     <div class="mb-3">
@@ -55,6 +91,8 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <ng-container *ngIf="FilteredstudentLists.length > 0; else noMatchingAllCases">
                             <div
                                 class="row mb-3 align-items-center justify-content-center bg-light p-2 mx-1 border rounded shadow-sm">
                                 <div class="col-md-4 text-end">
@@ -129,6 +167,14 @@
                                     </ngx-datatable-column>
                                 </ngx-datatable>
                             </div>
+                            </ng-container>
+                            <ng-template #noMatchingAllCases>
+                                <div class="sgrc-empty-state">
+                                    <h5 class="sgrc-empty-title">No Matching Cases Found</h5>
+                                    <p class="sgrc-empty-subtitle">No records match your search criteria. Try adjusting or clearing your search.</p>
+                                </div>
+                            </ng-template>
+                            </ng-container>
                         </div>
                     </div>
                 </div>
@@ -145,6 +191,46 @@
                         <div class="card-body">
                             <h6 class="card-title d-flex justify-content-center fs-4 text-success">Student
                                 Grievance Open Cases</h6>
+
+                            <div *ngIf="loadingIndicator && !hasLoaded" class="text-center py-5">
+                                <div class="spinner-border text-warning" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="text-muted mt-2 mb-0">Loading open grievance cases...</p>
+                            </div>
+
+                            <ng-container *ngIf="hasLoaded && tmpstudentListsOpenCases.length === 0">
+                                <div class="sgrc-empty-state">
+                                    <div class="sgrc-empty-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                                            <path
+                                                d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                    <h5 class="sgrc-empty-title">
+                                        {{ apiError
+                                            ? 'Unable to Load Open Cases'
+                                            : (studentLists.length === 0 ? 'No Student Grievance Cases Found' : 'No Open Cases Found') }}
+                                    </h5>
+                                    <p class="sgrc-empty-subtitle">
+                                        {{ apiError
+                                            ? 'We encountered an issue while fetching the records. Please try again.'
+                                            : (studentLists.length === 0
+                                                ? 'There are currently no student grievance records available to display.'
+                                                : 'There are currently no open student grievance cases pending action.') }}
+                                    </p>
+                                    <button *ngIf="apiError || studentLists.length === 0" type="button"
+                                        class="btn btn-sm btn-outline-dark mt-3" (click)="GetAllStudentsCases()">
+                                        Refresh
+                                    </button>
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="tmpstudentListsOpenCases.length > 0">
                             <div class="row d-flex justify-content-center p-3 mx-5 ">
                                 <div class="col-sm-3">
                                     <div class="mb-3">
@@ -169,6 +255,7 @@
 
                             </div>
 
+                            <ng-container *ngIf="studentListsOpenCases.length > 0; else noMatchingOpenCases">
                             <div
                                 class="row mb-3 align-items-center justify-content-center bg-light p-2 mx-1 border rounded shadow-sm">
                                 <div class="col-md-4 text-end"><strong>Total Records: {{studentListsOpenCases.length ||
@@ -277,6 +364,14 @@
                                     </ngx-datatable-column>
                                 </ngx-datatable>
                             </div>
+                            </ng-container>
+                            <ng-template #noMatchingOpenCases>
+                                <div class="sgrc-empty-state">
+                                    <h5 class="sgrc-empty-title">No Matching Open Cases Found</h5>
+                                    <p class="sgrc-empty-subtitle">No open cases match your search criteria. Try adjusting or clearing your search.</p>
+                                </div>
+                            </ng-template>
+                            </ng-container>
                         </div>
                     </div>
                 </div>
@@ -292,6 +387,46 @@
                         <div class="card-body">
                             <h6 class="card-title d-flex justify-content-center fs-4 text-success">Student Grievance
                                 Closed Cases</h6>
+
+                            <div *ngIf="loadingIndicator && !hasLoaded" class="text-center py-5">
+                                <div class="spinner-border text-warning" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="text-muted mt-2 mb-0">Loading closed grievance cases...</p>
+                            </div>
+
+                            <ng-container *ngIf="hasLoaded && tmpstudentListsClosedCases.length === 0">
+                                <div class="sgrc-empty-state">
+                                    <div class="sgrc-empty-icon">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+                                            <path
+                                                d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z">
+                                            </path>
+                                        </svg>
+                                    </div>
+                                    <h5 class="sgrc-empty-title">
+                                        {{ apiError
+                                            ? 'Unable to Load Closed Cases'
+                                            : (studentLists.length === 0 ? 'No Student Grievance Cases Found' : 'No Closed Cases Found') }}
+                                    </h5>
+                                    <p class="sgrc-empty-subtitle">
+                                        {{ apiError
+                                            ? 'We encountered an issue while fetching the records. Please try again.'
+                                            : (studentLists.length === 0
+                                                ? 'There are currently no student grievance records available to display.'
+                                                : 'There are currently no closed student grievance cases to display.') }}
+                                    </p>
+                                    <button *ngIf="apiError || studentLists.length === 0" type="button"
+                                        class="btn btn-sm btn-outline-dark mt-3" (click)="GetAllStudentsCases()">
+                                        Refresh
+                                    </button>
+                                </div>
+                            </ng-container>
+
+                            <ng-container *ngIf="tmpstudentListsClosedCases.length > 0">
                             <div class="row d-flex justify-content-center p-3 mx-5 ">
                                 <div class="col-sm-3">
                                     <div class="mb-3">
@@ -315,6 +450,7 @@
                                 </div>
                             </div>
 
+                            <ng-container *ngIf="studentListsClosedCases.length > 0; else noMatchingClosedCases">
                             <div
                                 class="row mb-3 align-items-center justify-content-center bg-light p-2 mx-1 border rounded shadow-sm">
                                 <div class="col-md-4 text-end"><strong>Total Records: {{studentListsClosedCases.length
@@ -381,6 +517,14 @@
                   </ngx-datatable-column> -->
                                 </ngx-datatable>
                             </div>
+                            </ng-container>
+                            <ng-template #noMatchingClosedCases>
+                                <div class="sgrc-empty-state">
+                                    <h5 class="sgrc-empty-title">No Matching Closed Cases Found</h5>
+                                    <p class="sgrc-empty-subtitle">No closed cases match your search criteria. Try adjusting or clearing your search.</p>
+                                </div>
+                            </ng-template>
+                            </ng-container>
                         </div>
                     </div>
                 </div>
